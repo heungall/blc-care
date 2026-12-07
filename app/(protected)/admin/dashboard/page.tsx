@@ -9,6 +9,7 @@ import { AdminDashboardSkeleton } from "@/components/skeletons";
 import { Badge, Card, ErrorState, LinkButton } from "@/components/ui";
 import { useApiData } from "@/hooks/use-api-data";
 import { api } from "@/lib/api";
+import { sortCellsForDisplay } from "@/lib/cell-display";
 
 export default function AdminDashboardPage() {
   const { user } = useAuth();
@@ -49,7 +50,7 @@ export default function AdminDashboardPage() {
           <Card className="mt-5">
             <div className="flex items-center justify-between"><h2 className="text-lg font-bold">셀별 인원</h2><Badge tone="neutral">전체 {data.cells.length}개 셀</Badge></div>
             <div className="mt-4 divide-y divide-slate-100">
-              {data.cells.map((cell) => {
+              {sortCellsForDisplay(data.cells).map((cell) => {
                 const cellMembers = data.members.filter((member) => member.current_cell_id === cell.cell_id);
                 const expanded = expandedCells.has(cell.cell_id);
                 return (

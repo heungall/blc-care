@@ -1,4 +1,5 @@
 import { Badge } from "@/components/ui";
+import { memberStatusLabels } from "@/lib/member-display";
 import type {
   AbsenceAlertStatus,
   MemberStatus,
@@ -8,13 +9,13 @@ import type {
 
 export function MemberStatusBadge({ status }: { status: MemberStatus }) {
   const config = {
-    active: ["활동", "success", "✓"],
-    dormant: ["휴면", "warning", "!"],
-    left: ["출석 중단", "danger", "×"],
-    archived: ["보관", "neutral", "-"],
+    active: ["success", "✓"],
+    dormant: ["warning", "!"],
+    left: ["danger", "×"],
+    archived: ["neutral", "-"],
   } as const;
-  const [label, tone, marker] = config[status];
-  return <Badge tone={tone} marker={marker} srLabel="성도 상태">{label}</Badge>;
+  const [tone, marker] = config[status];
+  return <Badge tone={tone} marker={marker} srLabel="성도 상태">{memberStatusLabels[status]}</Badge>;
 }
 
 export function ReportStatusBadge({ status }: { status: ReportStatus }) {

@@ -46,7 +46,7 @@ export default function DashboardPage() {
       <div className="mb-6 grid grid-cols-2 gap-3 xl:grid-cols-4">
         <MetricTile label="이번 주 리포트" value={`${submittedReports}/${cells.length}`} sub={missingReports ? `${missingReports}개 미제출` : "제출 완료"} tone={missingReports ? "warning" : "success"} />
         <MetricTile label="미해결 특이사항" value={`${unresolved}건`} sub={unresolvedMembers.length ? `${unresolvedMembers.length}명` : "없음"} tone={unresolved ? "warning" : "neutral"} />
-        <MetricTile label="장기결석 의심" value={`${longAbsenceItems.length}명`} sub="3개월 기준" tone={longAbsenceItems.length ? "warning" : "neutral"} />
+        <MetricTile label="장기결석" value={`${longAbsenceItems.length}명`} sub="3개월 기준" tone={longAbsenceItems.length ? "warning" : "neutral"} />
         <MetricTile label={leaderMode ? "담당 인원" : "전체 인원"} value={`${members.length}명`} sub={`${cells.length}개 셀`} tone="neutral" />
       </div>
 
@@ -119,7 +119,7 @@ export default function DashboardPage() {
               {longAbsenceItems.length > 0 && (
                 <Card>
                   <div className="flex items-center justify-between">
-                    <h2 className="text-base font-bold">장기결석 의심</h2>
+                    <h2 className="text-base font-bold">장기결석</h2>
                     <Badge tone={longAbsenceItems.length ? "warning" : "neutral"}>{longAbsenceItems.length}명</Badge>
                   </div>
                   <div className="mt-4 divide-y divide-slate-100">

@@ -9,17 +9,17 @@ import { hasRole } from "@/lib/permissions";
 
 const baseItems = [
   { href: "/dashboard", label: "대시보드" },
-  { href: "/members", label: "성도 목록" },
   { href: "/reports", label: "리포트" },
   { href: "/attendance", label: "출석부" },
+  { href: "/members", label: "성도 목록" },
 ];
 
 const adminItems = [
-  { href: "/admin/dashboard", label: "Admin 현황" },
-  { href: "/admin/offerings", label: "헌금 정리" },
+  { href: "/admin/cells", label: "셀 관리" },
   { href: "/admin/newcomers", label: "새신자 관리" },
   { href: "/admin/absence", label: "장기결석자" },
-  { href: "/admin/cells", label: "셀 관리" },
+  { href: "/admin/offerings", label: "헌금 정리" },
+  { href: "/admin/dashboard", label: "Admin 현황" },
   { href: "/admin/members/import", label: "성도 CSV 등록" },
   { href: "/admin/users", label: "사용자 관리" },
   { href: "/admin/settings", label: "설정" },

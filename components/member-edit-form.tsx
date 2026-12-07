@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Button, Card, Input, Select, Textarea } from "@/components/ui";
 import { api, getApiErrorMessage, type UpdateMemberPayload } from "@/lib/api";
+import { memberStatusOptions } from "@/lib/member-display";
 import type { DataScope } from "@/lib/data-scope";
 import type { Cell, Member, User } from "@/lib/types";
 
@@ -109,7 +110,7 @@ export function MemberEditForm({
           </Field>
           <Field label="성도 상태">
             <Select value={values.status ?? "active"} disabled={!isAdmin} onChange={(event) => update("status", event.target.value as Member["status"])}>
-              <option value="active">활동</option><option value="dormant">휴면</option><option value="left">이탈</option><option value="archived">보관</option>
+              {memberStatusOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
             </Select>
           </Field>
         </div>

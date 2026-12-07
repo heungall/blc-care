@@ -581,7 +581,7 @@ async function getAttendanceSheet(admin: any, cellIds: string[] | null, data: Re
   }
   return success({
     members: (membersResult.data ?? []).map((m: any) => ({
-      member_id: m.member_id, display_name: m.display_name, cell_name: m.cells?.cell_name ?? "",
+      member_id: m.member_id, display_name: m.display_name, cell_id: m.current_cell_id ?? null, cell_name: m.cells?.cell_name ?? "",
       attendance: attendanceMap.get(m.member_id) ?? {},
     })),
   });

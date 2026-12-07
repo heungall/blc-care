@@ -1997,3 +1997,207 @@ BLC Care 개발 이력을 기록하는 문서입니다.
 * 로컬 화면 확인에는 `.env.local`의 Supabase 환경변수 설정이 필요하다.
 
 ---
+
+## 2026-12-07 - 운영 화면 개선 TODO 정리
+
+### Summary
+
+* 대시보드 문구, 성도 셀·상태 필터, 출석부 기호와 정렬, Admin 셀별 인원, 전체 메뉴 순서를 UI-012~UI-016 미완료 항목으로 정리했다.
+* 새신자 QR·Google 스프레드시트 연동은 INT-001 확인 항목으로 분리했다. 앱 코드는 변경하지 않았다.
+
+### Changed Files
+
+* `TODOLIST.md`
+* `docs/01_REQUIREMENTS.md`
+* `docs/03_SCREEN_FLOW.md`
+* `HISTORY.md`
+
+### Reason
+
+* 사용자 요청을 구현 전에 실행 가능한 체크리스트로 정리하고, 기존 완료 이력과 예정 요구사항을 구분하기 위함.
+
+### Checks
+
+* 요청 항목과 TODO 대조 및 `git diff --check` 통과.
+* 문서만 변경하여 lint·typecheck·개발 서버 실행은 생략했다.
+
+### TODO
+
+* UI-012~UI-016 순차 구현. 셀 간 순서는 기존 `sort_order` 기준으로 가정했다.
+* 전체 메뉴에서 성도 목록 위치, QR 대상 폼 및 시트 연동 방향·주기 확인.
+
+---
+
+## 2026-12-07 - UI-012 대시보드 장기결석 문구 변경
+
+### Summary
+
+* 대시보드 상단 요약 지표와 하단 목록 제목의 `장기결석 의심`을 `장기결석`으로 변경했다.
+* TODO의 UI-012를 완료 처리하고 요구사항·화면 흐름·디자인 문서의 표시 문구와 진행 상태를 동기화했다.
+
+### Changed Files
+
+* `app/(protected)/dashboard/page.tsx`
+* `TODOLIST.md`
+* `docs/01_REQUIREMENTS.md`
+* `docs/03_SCREEN_FLOW.md`
+* `docs/09_DESIGN_SYSTEM.md`
+* `HISTORY.md`
+
+### Reason
+
+* 운영 화면 개선 요청의 첫 항목에 따라 대시보드 장기결석 표현을 통일했다.
+
+### Checks
+
+* `npm.cmd run lint`, `npm.cmd run typecheck`, `git diff --check` 통과.
+* `npm.cmd run dev -- --hostname 127.0.0.1 --port 3100` 준비 완료 확인 후 종료.
+* 변경 diff로 두 표시 위치를 확인했다. 브라우저에서 로그인 후 모바일·데스크톱 렌더링은 확인하지 않았다.
+* 문구만 변경하여 별도 테스트를 추가하지 않았다.
+
+### TODO
+
+* 다음 항목: UI-013 성도 목록 셀·상태 필터 정리.
+* UI-014~UI-016 및 INT-001은 미완료 상태로 유지한다.
+
+---
+
+## 2026-12-07 - UI-013 성도 목록 셀·상태 필터 정리
+
+### Summary
+
+* 성도 목록 셀 필터를 표시 순서와 이름순으로 정렬하고 이름이 `미배정`인 셀을 마지막에 배치했다.
+* 상태 필터·수정 폼을 `활동 → 장기결석 → 보관 → 타교` 순서로 통일하고 공용 배지에도 같은 상태명을 적용했다.
+* 저장 enum과 셀 ID, API 요청 및 권한 범위는 유지했다. 미배정은 기존 API가 반환하는 해당 이름의 셀로 해석했으며 가상 셀을 추가하지 않았다.
+
+### Changed Files
+
+* `app/(protected)/members/page.tsx`, `components/member-edit-form.tsx`, `components/status-badge.tsx`
+* `lib/member-display.ts`, `lib/cell-display.ts`, `lib/cell-display.test.ts`
+* `docs/01_REQUIREMENTS.md`, `docs/02_DB_SCHEMA.md`, `docs/03_SCREEN_FLOW.md`, `docs/09_DESIGN_SYSTEM.md`
+* `TODOLIST.md`, `HISTORY.md`
+
+### Reason
+
+* UI-013 요청을 반영하고 화면마다 다른 성도 상태명을 공용 표시값으로 정리하기 위함.
+
+### Checks
+
+* `npm.cmd run lint`, `npm.cmd run typecheck`, `git diff --check` 통과.
+* `npm.cmd run test -- lib/cell-display.test.ts lib/member-display.test.ts lib/api.test.ts lib/data-scope.test.ts`: 4개 파일, 12개 테스트 통과.
+* 정렬 테스트에서 미배정 마지막, 동일 순서·미지정 순서, 원본 배열 보존 및 전달된 셀 범위 유지를 확인했다.
+* 개발 서버 `127.0.0.1:3100` 준비 완료 확인 후 종료. 로그인 후 브라우저 시각 검증은 수행하지 않았다.
+
+### TODO
+
+* 로그인 후 모바일·데스크톱에서 필터와 상태 표시 확인.
+* 다음 항목: UI-014 출석부 기호 제거 및 셀 우선 정렬.
+* UI-015~UI-016 및 INT-001은 미완료 상태로 유지한다.
+
+---
+
+## 2026-12-07 - UI-014 출석부 상태 표시 및 셀 우선 정렬
+
+### Summary
+
+* 출석 지정·개별 선택 버튼을 전체 상태명으로 바꾸고, 출석부 표·범례의 `!`, `?`를 `사`, `미`로 변경했다. 상태 지정의 선택 여부와 표의 전체 상태명에 접근성 정보를 제공했다.
+* 셀 필터와 인원 그룹에 성도 목록과 같은 셀 순서를 적용했다. 셀 내부는 이름순이며 미배정은 마지막이다.
+* 출석부 API 응답에 현재 셀 ID를 포함해 이름이 같은 셀도 ID로 구분한다. 소속이 없는 인원과 셀 메타데이터가 누락된 인원도 유지한다.
+
+### Changed Files
+
+* `app/(protected)/attendance/page.tsx`, `app/api/supabase/route.ts`, `lib/api.ts`
+* `lib/attendance-sheet.ts`, `lib/attendance-sheet.test.ts`
+* `docs/01_REQUIREMENTS.md`, `docs/02_DB_SCHEMA.md`, `docs/03_SCREEN_FLOW.md`, `docs/04_API_SPEC.md`, `docs/09_DESIGN_SYSTEM.md`
+* `TODOLIST.md`, `HISTORY.md`
+
+### Reason
+
+* 출석부 표시를 간결하게 하고 성도 목록과 같은 셀 순서로 탐색하도록 UI-014 요청을 반영했다.
+
+### Checks
+
+* `npm.cmd run lint`, `npm.cmd run typecheck`, `git diff --check` 통과.
+* `npm.cmd run test -- lib/attendance-sheet.test.ts lib/cell-display.test.ts lib/attendance.test.ts lib/api.test.ts lib/data-scope.test.ts`: 5개 파일, 19개 테스트 통과.
+* 설정된 셀 순서, 미배정·소속 없음 마지막 배치, 동명 셀 구분, 셀 내부 이름순, 메타데이터 누락 시 인원 유지 및 출결 기록 보존 검증.
+* 개발 서버 `127.0.0.1:3100` 준비 완료 확인 후 종료. 로그인 후 브라우저에서 화면과 출결 저장 동작은 검증하지 않았다.
+
+### TODO
+
+* 로그인 후 모바일·데스크톱에서 출석 지정·표 표시 및 저장 동작 확인.
+* 다음 항목: UI-015 Admin 대시보드 셀별 인원 순서 통일.
+* UI-016 및 INT-001은 미완료 상태로 유지한다.
+
+---
+
+## 2026-12-07 - UI-015 Admin 셀별 인원 순서 통일
+
+### Summary
+
+* Admin 대시보드 셀별 인원에 공용 셀 정렬 함수를 적용했다. 성도 목록·출석부와 같은 표시 순서·이름순이며 `미배정`은 마지막이다.
+* 셀 ID별 인원 집계와 펼치기·접기 동작을 유지했다.
+
+### Changed Files
+
+* `app/(protected)/admin/dashboard/page.tsx`
+* `docs/01_REQUIREMENTS.md`, `docs/03_SCREEN_FLOW.md`
+* `TODOLIST.md`, `HISTORY.md`
+
+### Reason
+
+* UI-015 요청에 따라 관리 화면 간 셀 표시 순서를 일치시키기 위함.
+
+### Checks
+
+* `npm.cmd run lint`, `npm.cmd run typecheck`, `git diff --check` 통과.
+* `npm.cmd run test -- lib/cell-display.test.ts`: 기존 정렬 테스트 3개 통과.
+* 개발 서버 `127.0.0.1:3100` 준비 완료 확인 후 종료. 로그인 후 브라우저 시각 검증은 수행하지 않았다.
+
+### TODO
+
+* 로그인 후 모바일·데스크톱에서 셀 순서와 펼치기 동작 확인.
+* 다음 항목: UI-016 전체 메뉴 순서 정리. 성도 목록 위치는 아직 미확정이다.
+* INT-001 새신자 QR·스프레드시트 연동 방식 확인.
+
+---
+
+## 2026-12-07 - UI-016 전체 메뉴 순서 정리
+
+### Summary
+
+* 전체 메뉴를 대시보드·리포트·출석부·성도 목록·셀 관리·새신자 관리·장기결석자·헌금 정리·Admin 현황 순으로 재배치했다. 성도 목록 위치는 사용자가 출석부 다음으로 확정했다.
+* 성도 CSV 등록·사용자 관리·설정·백업은 뒤에서 기존 상대 순서를 유지한다. 데스크톱과 모바일 전체 메뉴에 같은 배열을 사용한다.
+* 모바일 하단은 공통 4개 메뉴를 같은 순서로 표시하고 Admin의 다섯 번째 탭은 셀 관리로 변경했다. 나머지 메뉴는 전체 메뉴에서 접근한다.
+
+### Changed Files
+
+* `components/app-shell.tsx`
+* `docs/01_REQUIREMENTS.md`, `docs/03_SCREEN_FLOW.md`, `docs/09_DESIGN_SYSTEM.md`
+* `TODOLIST.md`, `HISTORY.md`
+
+### Reason
+
+* UI-016 요청의 업무 순서를 모든 메뉴에 적용하고 성도 목록 위치에 대한 사용자 결정을 반영하기 위함.
+
+### Checks
+
+* `npm.cmd run lint`, `npm.cmd run typecheck`, `git diff --check` 통과.
+* `npm.cmd run test -- lib/permissions.test.ts`: 기존 권한 테스트 6개 통과.
+* 변경 diff에서 메뉴 경로의 누락·중복 없이 순서만 바뀌었고 기존 Admin 표시 조건과 현재 메뉴 표시 로직을 유지함을 확인했다.
+* 개발 서버 `127.0.0.1:3100` 준비 완료 확인 후 종료. 로그인 후 브라우저 메뉴 동작과 시각 검증은 수행하지 않았다.
+
+### TODO
+
+* 로그인 후 모바일·데스크톱의 메뉴 순서·전체 메뉴 이동 확인.
+* INT-001 새신자 QR 대상 폼·스프레드시트 사용 여부와 연동 방향·주기 확인.
+
+---
+
+## 2026-12-07 - 새신자 QR·스프레드시트 연동 검토 보류
+
+* 요약·이유: 사용자 요청으로 INT-001을 보류하고 재개 요청 전까지 검토·구현을 진행하지 않도록 기록했다.
+* 변경 파일: `TODOLIST.md`, `docs/01_REQUIREMENTS.md`, `docs/03_SCREEN_FLOW.md`, `HISTORY.md`.
+* 확인: `git diff --check` 통과. 문서 상태만 변경하여 앱 검사는 생략했다.
+* 남은 TODO: 기존 UI의 브라우저 확인. INT-001은 사용자 재개 요청 대기.
+
+---

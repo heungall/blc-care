@@ -8,6 +8,8 @@
 
 ## 현재 Supabase 런타임
 
+`getAttendanceSheet` 응답의 `members[]`에는 `member_id`, `display_name`, `cell_id: string | null`, `cell_name`, `attendance`가 포함된다. `cell_id`는 성도의 현재 셀 ID로, 클라이언트에서 `getCells`의 표시 순서와 연결해 그룹화한다. 미배정 성도의 `cell_id`는 `null`이다. 조회 범위와 셀 필터는 기존 서버 권한 검증을 유지한다.
+
 2026-06-14부터 브라우저 API client는 동일 출처의 `POST /api/supabase`를 호출한다.
 보호 action은 Supabase Auth HttpOnly 세션을 검증하고 `public.users`의 active, roles,
 `user_cell_assignments`를 서버에서 다시 확인한다. `createNewcomer`만 비로그인 제출을 허용한다.

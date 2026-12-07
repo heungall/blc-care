@@ -106,6 +106,7 @@ export type AttendanceSheetData = {
   members: Array<{
     member_id: string;
     display_name: string;
+    cell_id: string | null;
     cell_name: string;
     attendance: Record<string, string>;
   }>;
