@@ -88,10 +88,10 @@ export default function AdminMemberImportPage() {
 
       <Card>
         <h2 className="font-bold">CSV 파일 선택</h2>
-        <p className="mt-2 text-sm text-slate-500">
+        <p className="mt-2 text-sm text-muted">
           최대 {MEMBER_CSV_MAX_ROWS}명, 1MB까지 등록할 수 있습니다. 셀 이름은 Admin 셀 관리 화면의 활성 셀 이름과 같아야 합니다.
         </p>
-        <label className="mt-4 block rounded-xl border border-dashed border-slate-300 bg-slate-50 p-5 text-sm">
+        <label className="mt-4 block rounded-xl border border-dashed border-divider bg-canvas p-5 text-sm">
           <span className="font-semibold">성도 CSV 파일</span>
           <input
             className="mt-3 block w-full text-sm"
@@ -100,14 +100,14 @@ export default function AdminMemberImportPage() {
             onChange={(event) => void selectFile(event.target.files?.[0])}
           />
         </label>
-        {fileName && <p className="mt-3 text-xs text-slate-500">선택 파일: {fileName}</p>}
+        {fileName && <p className="mt-3 text-xs text-muted">선택 파일: {fileName}</p>}
       </Card>
 
       {serverError && <ErrorState>{serverError}</ErrorState>}
       {serverDetails.length > 0 && <ValidationErrors errors={serverDetails} />}
       {importedCount !== null && (
-        <Card className="border-slate-200 bg-slate-50">
-          <p className="font-bold text-slate-800">성도 {importedCount}명을 등록했습니다.</p>
+        <Card className="border-divider bg-canvas">
+          <p className="font-bold text-ink">성도 {importedCount}명을 등록했습니다.</p>
         </Card>
       )}
 
@@ -119,19 +119,19 @@ export default function AdminMemberImportPage() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="font-bold">등록 전 확인</h2>
-                <p className="mt-1 text-sm text-slate-500">민감정보는 미리보기에 표시하지 않습니다.</p>
+                <p className="mt-1 text-sm text-muted">민감정보는 미리보기에 표시하지 않습니다.</p>
               </div>
               <Badge tone="primary">{parsed.rows.length}명</Badge>
             </div>
             <div className="mt-4 overflow-x-auto">
               <table className="w-full min-w-[520px] text-left text-sm">
-                <thead className="border-b border-slate-200 text-xs text-slate-500">
+                <thead className="border-b border-divider text-xs text-muted">
                   <tr><th className="px-3 py-2">행</th><th className="px-3 py-2">표시 이름</th><th className="px-3 py-2">셀</th><th className="px-3 py-2">상태</th><th className="px-3 py-2">별칭 수</th></tr>
                 </thead>
                 <tbody>
                   {parsed.rows.slice(0, 50).map((row, index) => (
-                    <tr key={`${index}-${row.full_name}`} className="border-b border-slate-100">
-                      <td className="px-3 py-3 text-slate-500">{index + 2}</td>
+                    <tr key={`${index}-${row.full_name}`} className="border-b border-divider/60">
+                      <td className="px-3 py-3 text-muted">{index + 2}</td>
                       <td className="px-3 py-3 font-semibold">{row.display_name}</td>
                       <td className="px-3 py-3">{row.cell_name || "미배정"}</td>
                       <td className="px-3 py-3"><Badge tone={row.status === "active" ? "success" : "neutral"}>{row.status}</Badge></td>
@@ -141,7 +141,7 @@ export default function AdminMemberImportPage() {
                 </tbody>
               </table>
             </div>
-            {parsed.rows.length > 50 && <p className="mt-3 text-xs text-slate-500">앞의 50명만 미리보기로 표시합니다.</p>}
+            {parsed.rows.length > 50 && <p className="mt-3 text-xs text-muted">앞의 50명만 미리보기로 표시합니다.</p>}
           </Card>
 
           <Card>
@@ -149,7 +149,7 @@ export default function AdminMemberImportPage() {
               <input className="mt-1" type="checkbox" checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)} />
               <span>
                 <strong>CSV 내용을 확인했습니다.</strong>
-                <span className="mt-1 block text-slate-500">등록 후에는 자동 취소되지 않습니다. 오류가 있으면 전체 등록이 취소됩니다.</span>
+                <span className="mt-1 block text-muted">등록 후에는 자동 취소되지 않습니다. 오류가 있으면 전체 등록이 취소됩니다.</span>
               </span>
             </label>
             <Button
@@ -169,12 +169,12 @@ export default function AdminMemberImportPage() {
 
 function ValidationErrors({ errors }: { errors: Array<{ row: number; message: string }> }) {
   return (
-    <Card className="border-slate-200 bg-slate-50">
-      <h2 className="font-bold text-slate-800">CSV 오류 {errors.length}건</h2>
-      <ul className="mt-3 space-y-2 text-sm text-slate-800">
+    <Card className="border-divider bg-canvas">
+      <h2 className="font-bold text-ink">CSV 오류 {errors.length}건</h2>
+      <ul className="mt-3 space-y-2 text-sm text-ink">
         {errors.slice(0, 20).map((error, index) => <li key={`${error.row}-${index}`}>{error.row}행: {error.message}</li>)}
       </ul>
-      {errors.length > 20 && <p className="mt-3 text-xs text-slate-700">앞의 20건만 표시합니다.</p>}
+      {errors.length > 20 && <p className="mt-3 text-xs text-muted">앞의 20건만 표시합니다.</p>}
     </Card>
   );
 }

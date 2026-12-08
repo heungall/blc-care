@@ -11,7 +11,7 @@ export function MemberAvatar({
 
   return (
     <div
-      className={`flex shrink-0 items-center justify-center rounded-full bg-blue-100 font-bold text-blue-700 ${sizeClassName}`}
+      className={`flex shrink-0 items-center justify-center rounded-full bg-canvas font-bold text-accent ${sizeClassName}`}
       aria-hidden="true"
     >
       {getMemberInitial(name)}

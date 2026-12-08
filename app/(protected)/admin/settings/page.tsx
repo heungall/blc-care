@@ -36,7 +36,7 @@ export default function AdminSettingsPage() {
         <label className="text-sm font-semibold">리포트 수정 마감 요일<Select className="mt-2" value={state.data.report_edit_deadline_day} onChange={(event) => update("report_edit_deadline_day", event.target.value)}><option value="Sunday">Sunday</option><option value="Monday">Monday</option><option value="Saturday">Saturday</option></Select></label>
         <label className="text-sm font-semibold sm:col-span-2">기준 시간대<Select className="mt-2" value={state.data.timezone} onChange={(event) => update("timezone", event.target.value)}><option value="Asia/Seoul">Asia/Seoul</option></Select></label>
       </div>
-      {message && <p className="mt-4 text-sm font-semibold text-slate-700">{message}</p>}
+      {message && <p className="mt-4 text-sm font-semibold text-muted">{message}</p>}
       <Button type="button" className="mt-5 w-full sm:w-auto" onClick={() => void save()}>설정 저장</Button>
     </Card>}
   </AdminGuard>;

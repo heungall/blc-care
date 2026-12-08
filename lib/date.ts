@@ -15,6 +15,22 @@ export function formatDateString(date: Date): DateString {
   return date.toISOString().slice(0, 10);
 }
 
+const seoulDateTime = new Intl.DateTimeFormat("ko-KR", {
+  timeZone: "Asia/Seoul",
+  dateStyle: "medium",
+  timeStyle: "short",
+  hourCycle: "h23",
+});
+
+export function formatSeoulDateTime(value?: string | null): string {
+  if (!value) return "";
+  // Legacy reports store Seoul wall time without a zone. Supabase includes the offset.
+  const timestamp = value.trim().replace(" ", "T");
+  const localTime = /^\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d+)?)?$/.test(timestamp);
+  const date = new Date(localTime ? `${timestamp}+09:00` : timestamp);
+  return Number.isNaN(date.getTime()) ? "" : seoulDateTime.format(date);
+}
+
 export function getTodayInTimeZone(timeZone = "Asia/Seoul", now = new Date()): DateString {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone,

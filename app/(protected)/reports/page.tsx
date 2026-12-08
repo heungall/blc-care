@@ -47,19 +47,19 @@ export default function ReportsPage() {
             {[...weekGroups.entries()].map(([weekLabel, weekReports]) => (
               <section key={weekLabel}>
                 <div className="mb-3 flex items-center gap-3">
-                  <h2 className="text-sm font-bold text-slate-700">{weekLabel}</h2>
-                  <span className="text-xs text-slate-400">{weekReports.length}개 셀</span>
-                  <div className="flex-1 border-t border-slate-200" />
+                  <h2 className="text-sm font-bold text-muted">{weekLabel}</h2>
+                  <span className="text-xs text-muted">{weekReports.length}개 셀</span>
+                  <div className="flex-1 border-t border-divider" />
                 </div>
-                <div className="overflow-hidden rounded-xl border border-slate-200 bg-white divide-y divide-slate-100">
+                <div className="overflow-hidden rounded-xl border border-divider bg-surface divide-y divide-divider/60">
                   {weekReports.map((report) => (
-                    <div key={report.report_id} className="flex items-center gap-3 px-4 py-3 hover:bg-slate-50">
+                    <div key={report.report_id} className="flex items-center gap-3 px-4 py-3 hover:bg-canvas">
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="text-sm font-semibold">{report.cell_name}</span>
                           <ReportStatusBadge status={report.status} />
                         </div>
-                        <p className="mt-0.5 text-xs text-slate-400">작성자 {report.leader_name} · {report.record_count}명 기록 · 수정 {fmtDate(report.updated_at)}</p>
+                        <p className="mt-0.5 text-xs text-muted">작성자 {report.leader_name} · {report.record_count}명 기록 · 수정 {fmtDate(report.updated_at)}</p>
                       </div>
                       <LinkButton href={`/reports/${report.report_id}`} variant="secondary">상세</LinkButton>
                     </div>

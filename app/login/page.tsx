@@ -27,11 +27,11 @@ export default async function LoginPage({
       <Card className="w-full p-7 text-center sm:p-10">
         <Badge tone="primary">Google OAuth</Badge>
         <h1 className="mt-4 text-2xl font-bold sm:text-3xl">BLC Care 로그인</h1>
-        <p className="mt-3 text-sm leading-6 text-slate-500">
+        <p className="mt-3 text-sm leading-6 text-muted">
           허가된 Google 계정으로 로그인하면 등록 상태와 역할을 확인합니다.
         </p>
         {error && (
-          <p className="mt-5 rounded-xl bg-slate-50 p-4 text-sm font-semibold text-slate-800">
+          <p className="mt-5 rounded-xl bg-canvas p-4 text-sm font-semibold text-ink">
             {errorMessages[error] ?? errorMessages.server}
           </p>
         )}
@@ -53,7 +53,7 @@ export default async function LoginPage({
         >
           <Button type="submit" className="w-full">Google 계정으로 로그인</Button>
         </form>
-        <p className="mt-4 text-xs text-slate-400">
+        <p className="mt-4 text-xs text-muted">
           미등록 계정과 비활성 계정은 보호 페이지에 접근할 수 없습니다.
         </p>
         <LinkButton href="/" variant="secondary" className="mt-6">처음으로</LinkButton>

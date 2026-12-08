@@ -36,7 +36,7 @@ export function AttendanceOverview({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h2 className="text-lg font-semibold">출결 한눈에 입력</h2>
-          <p className="mt-1 text-sm text-slate-500">상태를 고른 뒤 명단에서 해당하는 사람들을 연속으로 선택합니다.</p>
+          <p className="mt-1 text-sm text-muted">상태를 고른 뒤 명단에서 해당하는 사람들을 연속으로 선택합니다.</p>
         </div>
         <div className="flex flex-col gap-2 sm:flex-row">
           <Button
@@ -80,8 +80,8 @@ export function AttendanceOverview({
                 aria-pressed={selected}
                 className={`focus-ring min-h-10 whitespace-nowrap rounded-xl border px-1 py-2 text-xs font-semibold sm:px-3 sm:text-sm ${
                   selected
-                    ? "border-blue-500 bg-blue-50 text-blue-700"
-                    : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                    ? "border-accent bg-accent/10 text-accent"
+                    : "border-divider bg-surface text-muted hover:bg-canvas"
                 }`}
                 onClick={() => setInputMode(option.value)}
               >
@@ -102,7 +102,7 @@ export function AttendanceOverview({
             <button
               key={member.member_id}
               type="button"
-              className="focus-ring flex min-h-10 min-w-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-left text-slate-700 hover:border-blue-300"
+              className="focus-ring flex min-h-10 min-w-0 items-center gap-1.5 rounded-lg border border-divider bg-surface px-2 py-1.5 text-left text-muted hover:border-accent"
               aria-label={`${member.display_name}, 현재 ${statusLabel}, ${inputModeLabel}으로 변경`}
               onClick={() => onChange(member.member_id, inputMode)}
               title={`${member.display_name} · ${statusLabel}`}
@@ -117,7 +117,7 @@ export function AttendanceOverview({
       </div>
 
       {counts.unknown > 0 && (
-        <p className="mt-4 text-sm font-semibold text-slate-800">
+        <p className="mt-4 text-sm font-semibold text-ink">
           아직 확인하지 않은 인원이 {counts.unknown}명 있습니다.
         </p>
       )}

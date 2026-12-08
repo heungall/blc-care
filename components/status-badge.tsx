@@ -30,7 +30,7 @@ export function ReportStatusBadge({ status }: { status: ReportStatus }) {
 
 export function NewcomerStatusBadge({ status }: { status: NewcomerStatus }) {
   const config = {
-    new: ["신규", "primary", "+"],
+    new: ["신규", "neutral", "+"],
     contacted: ["연락 완료", "warning", "!"],
     converted: ["성도 전환 완료", "success", "✓"],
     archived: ["보관", "neutral", "-"],
@@ -42,7 +42,7 @@ export function NewcomerStatusBadge({ status }: { status: NewcomerStatus }) {
 export function AbsenceStatusBadge({ status }: { status: AbsenceAlertStatus }) {
   const config = {
     open: ["미확인", "warning", "!"],
-    checked: ["확인 완료", "primary", "•"],
+    checked: ["확인 완료", "neutral", "•"],
     resolved: ["해결 완료", "success", "✓"],
   } as const;
   const [label, tone, marker] = config[status];

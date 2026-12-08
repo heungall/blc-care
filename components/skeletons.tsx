@@ -28,23 +28,34 @@ export function DashboardSkeleton() {
 export function AdminDashboardSkeleton() {
   return (
     <SkeletonPanel>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {Array.from({ length: 4 }).map((_, index) => (
-          <Card key={index} variant="summary">
-            <Skeleton className="h-7 w-24 rounded-full" />
-            <Skeleton className="mt-2 h-9 w-24" />
-            <Skeleton className="mt-4 h-11 w-full" />
-          </Card>
-        ))}
-      </div>
+      <Card variant="summary" className="grid gap-4 lg:grid-cols-2 lg:gap-8">
+        <div>
+          <div className="flex items-center justify-between gap-2">
+            <Skeleton className="h-6 w-20" />
+            <Skeleton className="h-8 w-16" />
+          </div>
+          <div className="flex min-h-11 items-center justify-between gap-4">
+            <Skeleton className="h-4 w-20" />
+            <Skeleton className="h-4 w-24" />
+          </div>
+        </div>
+        <div className="grid grid-cols-2 gap-4 border-t border-divider pt-4 lg:gap-8 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
+          {[0, 1].map((index) => (
+            <div key={index}>
+              <Skeleton className="h-6 w-full" />
+              <div className="flex min-h-11 items-center"><Skeleton className="h-4 w-20" /></div>
+            </div>
+          ))}
+        </div>
+      </Card>
       <Card variant="list" className="mt-8">
         <div className="flex items-center justify-between">
           <Skeleton className="h-6 w-24" />
-          <Skeleton className="h-7 w-24 rounded-full" />
+          <Skeleton className="h-4 w-20" />
         </div>
         <div className="mt-2 space-y-2">
           {Array.from({ length: 5 }).map((_, index) => (
-            <div key={index} className="flex items-center justify-between border-t border-slate-200 py-4">
+            <div key={index} className="flex items-center justify-between border-t border-divider py-4">
               <Skeleton className="h-5 w-28" />
               <Skeleton className="h-4 w-12" />
             </div>
@@ -58,27 +69,27 @@ export function AdminDashboardSkeleton() {
 export function MemberListSkeleton() {
   return (
     <SkeletonPanel>
-      <div className="grid gap-4 md:hidden">
+      <div className="divide-y divide-divider rounded-2xl border border-divider bg-surface md:hidden">
         {Array.from({ length: 4 }).map((_, index) => (
-          <Card key={index} variant="list" padding="compact">
-            <div className="flex items-start gap-4">
+          <div key={index} className="px-4 py-2">
+            <div className="flex items-center gap-2">
               <Skeleton className="size-12 rounded-full" />
               <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
+                <div className="flex items-center justify-between gap-2">
                   <Skeleton className="h-5 w-24" />
                   <Skeleton className="h-7 w-16 rounded-full" />
                 </div>
                 <Skeleton className="mt-2 h-4 w-44" />
               </div>
             </div>
-          </Card>
+          </div>
         ))}
       </div>
-      <div className="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white md:block">
-        <div className="grid grid-cols-[2fr_1fr_1fr_1fr_1fr_80px] gap-4 border-b border-slate-200 bg-slate-50 px-4 py-2">
+      <div className="hidden overflow-hidden rounded-2xl border border-divider bg-surface md:block">
+        <div className="grid grid-cols-[2fr_1fr_1fr_1fr_1fr_80px] gap-4 border-b border-divider bg-canvas px-4 py-2">
           {Array.from({ length: 6 }).map((_, index) => <Skeleton key={index} className="h-4 w-20" />)}
         </div>
-        <div className="divide-y divide-slate-100">
+        <div className="divide-y divide-divider/60">
           {Array.from({ length: 6 }).map((_, index) => (
             <div key={index} className="grid grid-cols-[2fr_1fr_1fr_1fr_1fr_80px] items-center gap-4 px-4 py-4">
               <div className="flex items-center gap-2">
@@ -131,7 +142,7 @@ export function ReportDetailSkeleton() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Skeleton className="h-7 w-20 rounded-full" />
-            <Skeleton className="h-7 w-20 rounded-full" />
+            <Skeleton className="h-4 w-12" />
           </div>
           <Skeleton className="h-4 w-36" />
         </div>
@@ -140,9 +151,9 @@ export function ReportDetailSkeleton() {
       </Card>
       <section className="mt-8">
         <Skeleton className="h-7 w-28" />
-        <div className="mt-2 space-y-4">
+        <div className="mt-2 divide-y divide-divider rounded-2xl border border-divider bg-canvas/70">
           {Array.from({ length: 4 }).map((_, index) => (
-            <Card key={index} variant="sensitive" padding="compact">
+            <div key={index} className="p-4">
               <div className="flex items-center justify-between gap-2">
                 <Skeleton className="h-5 w-24" />
                 <Skeleton className="h-7 w-16 rounded-full" />
@@ -151,7 +162,7 @@ export function ReportDetailSkeleton() {
                 <Skeleton className="h-20 w-full" />
                 <Skeleton className="h-20 w-full" />
               </div>
-            </Card>
+            </div>
           ))}
         </div>
       </section>
@@ -168,7 +179,7 @@ function ListPanelSkeleton() {
       </div>
       <div className="mt-4 space-y-3">
         {Array.from({ length: 3 }).map((_, index) => (
-          <div key={index} className="border-t border-slate-200 py-4">
+          <div key={index} className="border-t border-divider py-4">
             <div className="flex items-center justify-between gap-3">
               <div>
                 <Skeleton className="h-5 w-24" />

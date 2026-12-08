@@ -73,27 +73,27 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[240px_1fr]">
-      <aside className="hidden border-r border-slate-200 bg-white p-4 lg:flex lg:flex-col">
-        <Link href="/" className="text-xl font-bold text-blue-700">BLC Care</Link>
-        <p className="mt-2 text-xs text-slate-500">차분한 돌봄 기록</p>
+      <aside className="hidden border-r border-divider bg-surface p-4 lg:flex lg:flex-col">
+        <Link href="/" className="text-xl font-bold text-accent">BLC Care</Link>
+        <p className="mt-2 text-xs text-muted">차분한 돌봄 기록</p>
         <nav className="mt-8 space-y-2">
           {baseItems.map((item) => <NavLink key={item.href} {...item} active={pathname.startsWith(item.href)} />)}
           {isAdmin && (
             <>
-              <p className="px-4 pb-2 pt-8 text-xs font-bold uppercase tracking-wide text-slate-400">Admin</p>
+              <p className="px-4 pb-2 pt-8 text-xs font-bold uppercase tracking-wide text-muted">Admin</p>
               {adminItems.map((item) => <NavLink key={item.href} {...item} active={pathname.startsWith(item.href)} />)}
             </>
           )}
         </nav>
-        <div className="mt-auto space-y-4 border-t border-slate-200 pt-4">
+        <div className="mt-auto space-y-4 border-t border-divider pt-4">
           <UserControls />
         </div>
       </aside>
 
       <div className="min-w-0">
-        <header className="sticky top-0 z-20 flex items-center justify-between border-b border-slate-200 bg-white/95 px-4 py-2 backdrop-blur lg:px-8">
-          <Link href="/dashboard" className="font-bold text-blue-700 lg:hidden">BLC Care</Link>
-          <div className="hidden text-sm text-slate-500 lg:block">
+        <header className="sticky top-0 z-20 flex items-center justify-between border-b border-divider bg-surface/95 px-4 py-2 backdrop-blur lg:px-8">
+          <Link href="/dashboard" className="font-bold text-accent lg:hidden">BLC Care</Link>
+          <div className="hidden text-sm text-muted lg:block">
             {user.name} <Badge tone={leaderMode ? "primary" : "neutral"}>{leaderMode ? "셀리더 모드" : "Admin 모드"}</Badge>
             <span className="ml-2"><Badge tone="success">Google 로그인</Badge></span>
           </div>
@@ -121,7 +121,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </main>
       </div>
 
-      <nav aria-label="주요 메뉴" className={`fixed inset-x-0 bottom-0 z-30 grid border-t border-slate-200 bg-white px-2 py-2 lg:hidden ${isAdmin ? "grid-cols-5" : "grid-cols-4"}`}>
+      <nav aria-label="주요 메뉴" className={`fixed inset-x-0 bottom-0 z-30 grid border-t border-divider bg-surface px-2 py-2 lg:hidden ${isAdmin ? "grid-cols-5" : "grid-cols-4"}`}>
         {[...baseItems, ...(isAdmin ? [adminItems[0]] : [])].map((item) => (
           <Link
             key={item.href}
@@ -129,8 +129,8 @@ export function AppShell({ children }: { children: ReactNode }) {
             aria-current={pathname.startsWith(item.href) ? "page" : undefined}
             className={`focus-ring rounded-xl border px-2 py-2 text-center text-xs font-semibold ${
               pathname.startsWith(item.href)
-                ? "border-blue-300 bg-blue-50 text-blue-700"
-                : "border-transparent text-slate-500"
+                ? "border-accent/35 bg-accent/10 text-accent"
+                : "border-divider/0 text-muted"
             }`}
           >
             <span className="block">{item.label}</span>
@@ -143,7 +143,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="fixed inset-0 z-50 lg:hidden">
           <button
             type="button"
-            className="absolute inset-0 bg-slate-950/40"
+            className="absolute inset-0 bg-ink/40"
             aria-label="전체 메뉴 닫기"
             onClick={() => setMobileMenuOpen(false)}
           />
@@ -153,17 +153,17 @@ export function AppShell({ children }: { children: ReactNode }) {
             role="dialog"
             aria-modal="true"
             aria-label="전체 메뉴"
-            className="absolute inset-y-0 right-0 flex w-[min(88vw,360px)] flex-col overflow-y-auto border-l border-slate-200 bg-white"
+            className="absolute inset-y-0 right-0 flex w-[min(88vw,360px)] flex-col overflow-y-auto border-l border-divider bg-surface"
           >
-            <div className="flex items-center justify-between border-b border-slate-200 px-4 py-4">
+            <div className="flex items-center justify-between border-b border-divider px-4 py-4">
               <div>
-                <p className="font-bold text-blue-700">BLC Care</p>
-                <p className="mt-2 text-xs text-slate-500">전체 메뉴</p>
+                <p className="font-bold text-accent">BLC Care</p>
+                <p className="mt-2 text-xs text-muted">전체 메뉴</p>
               </div>
               <button
                 ref={closeButtonRef}
                 type="button"
-                className="focus-ring min-h-11 rounded-xl px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100"
+                className="focus-ring min-h-11 rounded-xl px-4 py-2 text-sm font-semibold text-muted hover:bg-canvas"
                 aria-label="전체 메뉴 닫기"
                 onClick={() => setMobileMenuOpen(false)}
               >
@@ -171,7 +171,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               </button>
             </div>
 
-            <div className="border-b border-slate-200 px-4 py-4">
+            <div className="border-b border-divider px-4 py-4">
               <UserSummary />
               {showMode && (
                 <Button type="button" variant="secondary" className="mt-4 w-full" onClick={() => setLeaderMode(!leaderMode)}>
@@ -184,13 +184,13 @@ export function AppShell({ children }: { children: ReactNode }) {
               {baseItems.map((item) => <NavLink key={item.href} {...item} active={pathname.startsWith(item.href)} onNavigate={() => setMobileMenuOpen(false)} />)}
               {isAdmin && (
                 <>
-                  <p className="px-4 pb-2 pt-8 text-xs font-bold uppercase tracking-wide text-slate-400">Admin</p>
+                  <p className="px-4 pb-2 pt-8 text-xs font-bold uppercase tracking-wide text-muted">Admin</p>
                   {adminItems.map((item) => <NavLink key={item.href} {...item} active={pathname.startsWith(item.href)} onNavigate={() => setMobileMenuOpen(false)} />)}
                 </>
               )}
             </nav>
 
-            <div className="border-t border-slate-200 p-4">
+            <div className="border-t border-divider p-4">
               <Button
                 type="button"
                 variant="secondary"
@@ -225,7 +225,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <p className="text-sm font-semibold">{user.name}</p>
           <Badge tone={leaderMode ? "primary" : "neutral"}>{leaderMode ? "셀리더 모드" : "Admin 모드"}</Badge>
         </div>
-        <p className="mt-2 truncate text-xs text-slate-500">{user.email}</p>
+        <p className="mt-2 truncate text-xs text-muted">{user.email}</p>
       </>
     );
   }
@@ -239,12 +239,12 @@ function NavLink({ href, label, active, onNavigate }: { href: string; label: str
       onClick={onNavigate}
       className={`focus-ring flex items-center justify-between rounded-xl border px-4 py-2 text-sm font-semibold ${
         active
-          ? "border-blue-200 bg-blue-50 text-blue-700"
-          : "border-transparent text-slate-600 hover:bg-slate-50"
+          ? "border-accent/35 bg-accent/10 text-accent"
+          : "border-divider/0 text-muted hover:bg-canvas"
       }`}
     >
       <span>{label}</span>
-      {active && <span className="rounded-full bg-white px-2 py-2 text-[10px] font-bold text-blue-700">현재</span>}
+      {active && <span className="rounded-full bg-surface px-2 py-2 text-[10px] font-bold text-accent">현재</span>}
     </Link>
   );
 }

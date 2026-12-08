@@ -23,11 +23,11 @@ export function Card({
   padding?: CardPadding;
 }) {
   const variants: Record<CardVariant, string> = {
-    default: "border-slate-200 bg-white",
-    summary: "border-slate-200 bg-white",
-    list: "border-slate-200 bg-white",
-    input: "border-slate-200 bg-white",
-    sensitive: "border-slate-200 bg-slate-50/70",
+    default: "border-divider bg-surface",
+    summary: "border-divider bg-surface",
+    list: "border-divider bg-surface",
+    input: "border-divider bg-surface",
+    sensitive: "border-divider bg-canvas/70",
   };
   const paddings: Record<CardPadding, string> = {
     none: "",
@@ -49,7 +49,7 @@ export function Badge({
   marker?: string;
   srLabel?: string;
 }) {
-  const style = tone === "primary" ? "bg-blue-100 text-blue-700" : "bg-slate-100 text-slate-700";
+  const style = tone === "primary" ? "bg-accent/10 text-accent" : "bg-canvas text-muted";
   return (
     <span className={`inline-flex items-center gap-2 rounded-full px-2 py-2 text-xs font-medium ${style}`}>
       {marker && <span aria-hidden="true">{marker}</span>}
@@ -59,17 +59,18 @@ export function Badge({
   );
 }
 
+const buttonVariants = {
+  primary: "bg-accent text-surface hover:bg-accent/90",
+  secondary: "border border-divider bg-surface text-muted hover:border-accent/35 hover:bg-accent/10 hover:text-accent",
+  ghost: "text-muted hover:bg-canvas",
+};
+
 export function Button({
   className = "",
   variant = "primary",
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" | "ghost" }) {
-  const variants = {
-    primary: "bg-blue-600 text-white hover:bg-blue-700",
-    secondary: "border border-slate-300 bg-white text-slate-700 hover:bg-slate-50",
-    ghost: "text-slate-600 hover:bg-slate-100",
-  };
-  return <button className={`focus-ring min-h-11 rounded-xl px-4 py-2 text-sm font-semibold ${variants[variant]} ${className}`} {...props} />;
+  return <button className={`focus-ring min-h-11 rounded-xl px-4 py-2 text-sm font-semibold ${buttonVariants[variant]} ${className}`} {...props} />;
 }
 
 export function LinkButton({
@@ -83,37 +84,34 @@ export function LinkButton({
   variant?: "primary" | "secondary";
   className?: string;
 }) {
-  const style = variant === "primary"
-    ? "bg-blue-600 text-white hover:bg-blue-700"
-    : "border border-slate-300 bg-white text-slate-700 hover:bg-slate-50";
-  return <Link href={href} className={`focus-ring inline-flex min-h-11 items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold ${style} ${className}`}>{children}</Link>;
+  return <Link href={href} className={`focus-ring inline-flex min-h-11 items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold ${buttonVariants[variant]} ${className}`}>{children}</Link>;
 }
 
 export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
   const { className = "", ...inputProps } = props;
-  return <input className={`focus-ring min-h-11 w-full rounded-xl border border-slate-300 bg-white px-4 py-2 text-base placeholder:text-slate-400 ${className}`} {...inputProps} />;
+  return <input className={`focus-ring min-h-11 w-full rounded-xl border border-divider bg-surface px-4 py-2 text-base placeholder:text-muted ${className}`} {...inputProps} />;
 }
 
 export function Select(props: SelectHTMLAttributes<HTMLSelectElement>) {
   const { className = "", ...selectProps } = props;
-  return <select className={`focus-ring min-h-11 w-full rounded-xl border border-slate-300 bg-white px-4 py-2 text-base ${className}`} {...selectProps} />;
+  return <select className={`focus-ring min-h-11 w-full rounded-xl border border-divider bg-surface px-4 py-2 text-base ${className}`} {...selectProps} />;
 }
 
 export function Textarea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) {
   const { className = "", ...textareaProps } = props;
-  return <textarea className={`focus-ring w-full rounded-xl border border-slate-300 bg-white px-4 py-2 text-base placeholder:text-slate-400 ${className}`} {...textareaProps} />;
+  return <textarea className={`focus-ring w-full rounded-xl border border-divider bg-surface px-4 py-2 text-base placeholder:text-muted ${className}`} {...textareaProps} />;
 }
 
 export function EmptyState({ children }: { children: ReactNode }) {
-  return <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-8 text-center text-sm text-slate-500">{children}</div>;
+  return <div className="rounded-2xl border border-dashed border-divider bg-surface px-4 py-8 text-center text-sm text-muted">{children}</div>;
 }
 
 export function LoadingState({ children = "정보를 불러오는 중입니다." }: { children?: ReactNode }) {
-  return <div className="rounded-2xl border border-slate-200 bg-white px-4 py-8 text-center text-sm text-slate-500">{children}</div>;
+  return <div className="rounded-2xl border border-divider bg-surface px-4 py-8 text-center text-sm text-muted">{children}</div>;
 }
 
 export function Skeleton({ className = "" }: { className?: string }) {
-  return <div className={`rounded-xl bg-slate-200/80 ${className}`} aria-hidden="true" />;
+  return <div className={`rounded-xl bg-divider/80 ${className}`} aria-hidden="true" />;
 }
 
 export function SkeletonPanel({ children, label = "정보를 불러오는 중입니다." }: { children: ReactNode; label?: string }) {
@@ -127,7 +125,7 @@ export function SkeletonPanel({ children, label = "정보를 불러오는 중입
 
 export function ErrorState({ children, onRetry }: { children: ReactNode; onRetry?: () => void }) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-8 text-center text-sm text-slate-800">
+    <div className="rounded-2xl border border-divider bg-canvas px-4 py-8 text-center text-sm text-ink">
       <p>{children}</p>
       {onRetry && <Button type="button" variant="secondary" className="mt-4" onClick={onRetry}>다시 시도</Button>}
     </div>

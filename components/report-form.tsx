@@ -153,10 +153,10 @@ export function ReportForm() {
   return (
     <form className="space-y-5" onSubmit={(event) => event.preventDefault()}>
       <ol className="grid grid-cols-2 gap-2" aria-label="리포트 작성 단계">
-        <li className={`rounded-xl border px-4 py-3 text-sm font-semibold ${step === "attendance" ? "border-blue-300 bg-blue-50 text-blue-700" : "border-slate-200 bg-white text-slate-500"}`}>
+        <li className={`rounded-xl border px-4 py-3 text-sm font-semibold ${step === "attendance" ? "border-accent bg-accent/10 text-accent" : "border-divider bg-surface text-muted"}`}>
           1. 출결 입력
         </li>
-        <li className={`rounded-xl border px-4 py-3 text-sm font-semibold ${step === "details" ? "border-blue-300 bg-blue-50 text-blue-700" : "border-slate-200 bg-white text-slate-500"}`}>
+        <li className={`rounded-xl border px-4 py-3 text-sm font-semibold ${step === "details" ? "border-accent bg-accent/10 text-accent" : "border-divider bg-surface text-muted"}`}>
           2. 나눔 작성
         </li>
       </ol>
@@ -204,7 +204,7 @@ export function ReportForm() {
               <section>
                 <div className="flex flex-col gap-1">
                   <h2 className="text-lg font-semibold">출석 인원 기록</h2>
-                  <p className="text-sm text-slate-500">출석한 사람만 기본으로 표시합니다. 비출석 인원은 필요한 경우 아래에서 추가할 수 있습니다.</p>
+                  <p className="text-sm text-muted">출석한 사람만 기본으로 표시합니다. 비출석 인원은 필요한 경우 아래에서 추가할 수 있습니다.</p>
                 </div>
                 <div className="mt-4 space-y-4">
                   {detailMembers.map((member) => {
@@ -226,7 +226,7 @@ export function ReportForm() {
               {optionalDetailMembers.length > 0 && (
                 <Card variant="list" padding="compact">
                   <h2 className="text-lg font-semibold">비출석 인원 기록 추가</h2>
-                  <p className="mt-1 text-sm text-slate-500">나중에 기록이 필요한 사람만 선택해주세요.</p>
+                  <p className="mt-1 text-sm text-muted">나중에 기록이 필요한 사람만 선택해주세요.</p>
                   <div className="mt-3 flex flex-wrap gap-2">
                     {optionalDetailMembers.map((member) => {
                       const status = getMemberRecord(member.member_id)?.attendance_status ?? "unknown";
@@ -234,7 +234,7 @@ export function ReportForm() {
                         <button
                           key={member.member_id}
                           type="button"
-                          className="focus-ring rounded-full border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                          className="focus-ring rounded-full border border-divider bg-surface px-3 py-1.5 text-xs font-semibold text-muted hover:bg-canvas"
                           onClick={() => setAdditionalDetailMemberIds((ids) => [...ids, member.member_id])}
                         >
                           + {member.display_name} · {getAttendanceStatusLabel(status)}
@@ -248,9 +248,9 @@ export function ReportForm() {
           )}
         </>
       )}
-      <div className="sticky bottom-16 z-10 flex flex-col gap-2 rounded-2xl border border-slate-200 bg-white/95 p-3 backdrop-blur sm:flex-row sm:justify-end lg:bottom-4">
-        {message && <p className="mr-auto self-center text-sm font-semibold text-slate-700">{message}</p>}
-        {saveError && <p className="mr-auto self-center text-sm font-semibold text-slate-700">{saveError}</p>}
+      <div className="sticky bottom-16 z-10 flex flex-col gap-2 rounded-2xl border border-divider bg-surface/95 p-3 backdrop-blur sm:flex-row sm:justify-end lg:bottom-4">
+        {message && <p className="mr-auto self-center text-sm font-semibold text-muted">{message}</p>}
+        {saveError && <p className="mr-auto self-center text-sm font-semibold text-muted">{saveError}</p>}
         <Button type="button" variant="secondary" onClick={() => void save("draft")} disabled={saving || !draftState.data}>임시저장</Button>
         {step === "attendance" ? (
           <Button type="button" onClick={() => setStep("details")} disabled={!draftState.data}>나눔 작성으로</Button>

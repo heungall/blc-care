@@ -10,7 +10,7 @@ describe("Badge", () => {
     expect(markup).toContain("✓");
     expect(markup).toContain("출결 상태");
     expect(markup).toContain("출석");
-    expect(markup).toContain("bg-slate-100 text-slate-700");
+    expect(markup).toContain("bg-canvas text-muted");
   });
 });
 
@@ -33,10 +33,10 @@ describe("Card", () => {
   it("applies visual role and density classes", () => {
     const markup = renderToStaticMarkup(<Card variant="sensitive" padding="compact">민감 정보</Card>);
 
-    expect(markup).toContain("bg-slate-50/70");
+    expect(markup).toContain("bg-canvas/70");
     expect(markup).toContain("p-4");
     expect(markup).toContain("민감 정보");
-    expect(markup).toContain("border-slate-200");
+    expect(markup).toContain("border-divider");
     expect(markup).not.toContain("shadow-");
   });
 });

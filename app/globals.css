@@ -2,20 +2,16 @@
 @import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 
 @theme {
+  --color-*: initial;
+  --color-surface: #ffffff;
+  --color-canvas: #f8fafc;
+  --color-divider: #e2e8f0;
+  --color-muted: #475569;
+  --color-ink: #0f172a;
+  --color-accent: #1d4ed8;
   --font-sans: "Pretendard Variable", sans-serif;
   --text-xs: 0.8125rem;
   --text-3xl: 1.75rem;
-}
-
-:root {
-  --background: #f8fafc;
-  --card: #ffffff;
-  --primary: #3b82f6;
-  --primary-dark: #1d4ed8;
-  --primary-soft: #dbeafe;
-  --text: #0f172a;
-  --muted: #64748b;
-  --border: #e2e8f0;
 }
 
 * {
@@ -24,10 +20,16 @@
 
 body {
   margin: 0;
-  background: var(--background);
-  color: var(--text);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  accent-color: var(--color-accent);
   font-family: var(--font-sans);
   word-break: keep-all;
+}
+
+::selection {
+  background-color: var(--color-accent);
+  color: var(--color-surface);
 }
 
 textarea {
@@ -40,6 +42,6 @@ a {
 }
 
 .focus-ring:focus-visible {
-  outline: 3px solid #93c5fd;
+  outline: 3px solid var(--color-accent);
   outline-offset: 2px;
 }

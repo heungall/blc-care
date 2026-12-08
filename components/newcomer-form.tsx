@@ -53,7 +53,7 @@ export function NewcomerForm() {
     <form className="space-y-5" onSubmit={submit}>
       <Card>
         <h2 className="text-lg font-semibold">기본 정보</h2>
-        <p className="mt-1 text-sm text-slate-500">필수 항목은 이름과 휴대폰 번호입니다.</p>
+        <p className="mt-1 text-sm text-muted">필수 항목은 이름과 휴대폰 번호입니다.</p>
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
           <Field label="이름" required error={errors.name?.message}>
             <Input {...register("name")} placeholder="이름을 입력해주세요" autoComplete="name" />
@@ -96,19 +96,19 @@ export function NewcomerForm() {
 
       <Card>
         <h2 className="text-lg font-semibold">개인정보 수집 및 이용 동의</h2>
-        <p className="mt-3 text-sm leading-6 text-slate-600">
+        <p className="mt-3 text-sm leading-6 text-muted">
           입력하신 정보는 새신자 안내, 연락, 성도 등록 및 공동체 돌봄을 위해 사용되며 허가된 관리자만 접근할 수 있습니다.
         </p>
-        <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-xl bg-slate-50 p-4 text-sm">
+        <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-xl bg-canvas p-4 text-sm">
           <input type="checkbox" className="mt-1 size-4" {...register("privacy_agreed")} />
-          <span>개인정보 수집 및 이용에 동의합니다. <strong className="text-blue-700">(필수)</strong></span>
+          <span>개인정보 수집 및 이용에 동의합니다. <strong className="text-accent">(필수)</strong></span>
         </label>
-        {errors.privacy_agreed && <p className="mt-2 text-sm text-slate-700">{errors.privacy_agreed.message}</p>}
+        {errors.privacy_agreed && <p className="mt-2 text-sm text-muted">{errors.privacy_agreed.message}</p>}
       </Card>
 
       <Button type="submit" className="w-full" disabled={isSubmitting}>등록 내용 제출</Button>
-      {errors.root?.message && <p className="rounded-xl bg-slate-50 p-3 text-center text-sm text-slate-700">{errors.root.message}</p>}
-      <p className="text-center text-xs text-slate-400">제출 내용은 허가된 담당자만 확인할 수 있습니다.</p>
+      {errors.root?.message && <p className="rounded-xl bg-canvas p-3 text-center text-sm text-muted">{errors.root.message}</p>}
+      <p className="text-center text-xs text-muted">제출 내용은 허가된 담당자만 확인할 수 있습니다.</p>
     </form>
   );
 }
@@ -126,9 +126,9 @@ function Field({
 }) {
   return (
     <label className="block text-sm font-semibold">
-      {label} {required && <span className="text-blue-700">(필수)</span>}
+      {label} {required && <span className="text-accent">(필수)</span>}
       <div className="mt-2">{children}</div>
-      {error && <p className="mt-2 text-sm font-normal text-slate-700">{error}</p>}
+      {error && <p className="mt-2 text-sm font-normal text-muted">{error}</p>}
     </label>
   );
 }

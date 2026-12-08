@@ -47,7 +47,7 @@ export function MemberContentBulkInput({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold">{contentLabel} 일괄 입력</h2>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-muted">
             선택된 셀 인원 안에서만 로컬 규칙으로 이름을 찾습니다.
           </p>
         </div>
@@ -66,16 +66,16 @@ export function MemberContentBulkInput({
       </Button>
 
       {total > 0 && (
-        <div className="mt-5 border-t border-slate-200 pt-5">
+        <div className="mt-5 border-t border-divider pt-5">
           <p className="text-sm font-semibold">
             총 {total}건 중 {result.items.length}건 자동 매칭, {requiresReview}건 확인 필요
           </p>
-          <div className="mt-3 divide-y divide-slate-200">
+          <div className="mt-3 divide-y divide-divider">
             {result.items.map((item) => (
               <div key={item.member_id} className="py-4">
                 <Badge tone="success">자동 매칭</Badge>
                 <p className="mt-2 text-sm font-semibold">{item.input_name} → {item.matched_name}</p>
-                <p className="mt-1 whitespace-pre-line text-sm text-slate-600">{item.content}</p>
+                <p className="mt-1 whitespace-pre-line text-sm text-muted">{item.content}</p>
               </div>
             ))}
             {result.ambiguous.map((item, index) => (
@@ -99,15 +99,15 @@ export function MemberContentBulkInput({
               </div>
             ))}
           </div>
-          <div className="mt-4 border-t border-slate-200 pt-4">
-            <p className="text-sm text-slate-700">
+          <div className="mt-4 border-t border-divider pt-4">
+            <p className="text-sm text-muted">
               자동 분리 결과는 아직 저장되지 않았습니다. 내용을 확인한 뒤 자동 매칭 항목을 개인별 입력에 반영하세요.
             </p>
             <Button className="mt-3 w-full sm:w-auto" type="button" onClick={confirm} disabled={result.items.length === 0}>
               확인하고 {contentLabel} 입력에 반영
             </Button>
             {confirmed && (
-              <p className="mt-2 text-sm font-semibold text-slate-700">
+              <p className="mt-2 text-sm font-semibold text-muted">
                 확인한 항목을 개인별 {contentLabel} 입력에 반영했습니다.
               </p>
             )}

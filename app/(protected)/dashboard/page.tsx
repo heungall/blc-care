@@ -60,7 +60,7 @@ export default function DashboardPage() {
               <LinkButton href="/reports/new" variant="secondary">작성하기</LinkButton>
             </div>
             {reportWorkItems.length ? (
-              <div className="mt-4 divide-y divide-slate-100">
+              <div className="mt-4 divide-y divide-divider/60">
                 {reportWorkItems.map((item) => (
                   <div key={item.cell_id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
                     <span className="flex-1 text-sm font-semibold">{item.cell_name}</span>
@@ -68,7 +68,7 @@ export default function DashboardPage() {
                   </div>
                 ))}
               </div>
-            ) : <p className="mt-4 text-sm text-slate-400">담당 셀이 없습니다.</p>}
+            ) : <p className="mt-4 text-sm text-muted">담당 셀이 없습니다.</p>}
           </Card>
 
           <Card>
@@ -77,18 +77,18 @@ export default function DashboardPage() {
               <LinkButton href="/reports" variant="secondary">전체 보기</LinkButton>
             </div>
             {reports.length ? (
-              <div className="mt-4 divide-y divide-slate-100">
+              <div className="mt-4 divide-y divide-divider/60">
                 {reports.slice(0, 5).map((report) => (
-                  <Link key={report.report_id} href={`/reports/${report.report_id}`} className="focus-ring flex items-center gap-3 py-3 first:pt-0 last:pb-0 hover:bg-blue-50 -mx-2 px-2 rounded-lg">
+                  <Link key={report.report_id} href={`/reports/${report.report_id}`} className="focus-ring flex items-center gap-3 py-3 first:pt-0 last:pb-0 hover:bg-canvas -mx-2 px-2 rounded-lg">
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-semibold">{report.cell_name}</p>
-                      <p className="mt-0.5 text-xs text-slate-400">{report.week_start_date} 주차 · {report.record_count}명</p>
+                      <p className="mt-0.5 text-xs text-muted">{report.week_start_date} 주차 · {report.record_count}명</p>
                     </div>
                     <ReportStatusBadge status={report.status} />
                   </Link>
                 ))}
               </div>
-            ) : <p className="mt-4 text-sm text-slate-400">최근 리포트가 없습니다.</p>}
+            ) : <p className="mt-4 text-sm text-muted">최근 리포트가 없습니다.</p>}
           </Card>
         </div>
 
@@ -102,12 +102,12 @@ export default function DashboardPage() {
                     <h2 className="text-lg font-semibold">미해결 특이사항</h2>
                     <Badge tone="warning">{unresolved}건</Badge>
                   </div>
-                  <div className="mt-4 divide-y divide-slate-100">
+                  <div className="mt-4 divide-y divide-divider/60">
                     {unresolvedMembers.slice(0, 8).map((member) => (
-                      <Link key={member.member_id} href={`/members/${member.member_id}`} className="focus-ring flex items-center gap-3 py-2.5 first:pt-0 last:pb-0 hover:bg-blue-50 -mx-2 px-2 rounded-lg">
+                      <Link key={member.member_id} href={`/members/${member.member_id}`} className="focus-ring flex items-center gap-3 py-2.5 first:pt-0 last:pb-0 hover:bg-canvas -mx-2 px-2 rounded-lg">
                         <div className="min-w-0 flex-1">
                           <p className="text-sm font-semibold">{member.display_name}</p>
-                          <p className="text-xs text-slate-400">{member.current_cell_name ?? "미지정"}</p>
+                          <p className="text-xs text-muted">{member.current_cell_name ?? "미지정"}</p>
                         </div>
                         <Badge tone="warning">{member.unresolved_note_count}건</Badge>
                       </Link>
@@ -121,14 +121,14 @@ export default function DashboardPage() {
                     <h2 className="text-lg font-semibold">장기결석</h2>
                     <Badge>{longAbsenceItems.length}명</Badge>
                   </div>
-                  <div className="mt-4 divide-y divide-slate-100">
+                  <div className="mt-4 divide-y divide-divider/60">
                     {longAbsenceItems.slice(0, 8).map((item) => (
-                      <Link key={item.member_id} href={`/members/${item.member_id}`} className="focus-ring flex items-center gap-3 py-2.5 first:pt-0 last:pb-0 hover:bg-blue-50 -mx-2 px-2 rounded-lg">
+                      <Link key={item.member_id} href={`/members/${item.member_id}`} className="focus-ring flex items-center gap-3 py-2.5 first:pt-0 last:pb-0 hover:bg-canvas -mx-2 px-2 rounded-lg">
                         <div className="min-w-0 flex-1">
                           <p className="text-sm font-semibold">{item.display_name}</p>
-                          <p className="text-xs text-slate-400">{item.current_cell_name ?? "미지정"}</p>
+                          <p className="text-xs text-muted">{item.current_cell_name ?? "미지정"}</p>
                         </div>
-                        <span className="text-xs text-slate-400 whitespace-nowrap">{item.last_attendance_date ?? "기록 없음"}</span>
+                        <span className="text-xs text-muted whitespace-nowrap">{item.last_attendance_date ?? "기록 없음"}</span>
                       </Link>
                     ))}
                   </div>
@@ -137,7 +137,7 @@ export default function DashboardPage() {
             </>
           ) : (
             <Card>
-              <p className="py-6 text-center text-sm text-slate-400">확인이 필요한 돌봄 항목이 없습니다.</p>
+              <p className="py-6 text-center text-sm text-muted">확인이 필요한 돌봄 항목이 없습니다.</p>
             </Card>
           )}
         </div>
@@ -148,10 +148,10 @@ export default function DashboardPage() {
 
 function MetricTile({ label, value, sub }: { label: string; value: string; sub: string }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white px-4 py-3">
-      <p className="text-xs font-semibold text-slate-400">{label}</p>
+    <div className="rounded-xl border border-divider bg-surface px-4 py-3">
+      <p className="text-xs font-semibold text-muted">{label}</p>
       <p className="mt-1 text-2xl font-bold sm:text-3xl">{value}</p>
-      <p className="mt-0.5 text-xs text-slate-500">{sub}</p>
+      <p className="mt-0.5 text-xs text-muted">{sub}</p>
     </div>
   );
 }

@@ -2,12 +2,21 @@ import { describe, expect, it } from "vitest";
 import {
   addMonths,
   completeMonthsBetween,
+  formatSeoulDateTime,
   getWeekRange,
   isDateWithin,
   parseDateString,
 } from "@/lib/date";
 
 describe("date helpers", () => {
+  it("displays report updates in Seoul to the minute for Supabase and legacy timestamps", () => {
+    const display = formatSeoulDateTime("2026-12-06T15:38:53.592391+00:00");
+    expect(display).toBe("2026. 12. 7. 00:38");
+    expect(formatSeoulDateTime("2026-12-07 00:38:53")).toBe(display);
+    expect(formatSeoulDateTime("")).toBe("");
+    expect(formatSeoulDateTime("invalid")).toBe("");
+  });
+
   it("calculates a Sunday to Saturday week", () => {
     expect(getWeekRange("2026-06-12")).toEqual({
       week_start_date: "2026-06-07",
