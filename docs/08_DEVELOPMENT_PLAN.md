@@ -1,5 +1,11 @@
 # BLC Care Development Plan
 
+## 헌금 정리 적용 단계
+
+관리자 화면과 계좌·거래 테이블 migration을 추가했다. 실제 사용 전 migration을 운영 DB에 적용하고 관리자·셀리더·비로그인 RLS, 복사 양식과 중복 처리, 백업 및 복구를 검증한다. 현재는 별표로 마스킹된 잔액 형식만 분리한다.
+
+등록 이력과 등록 건 삭제는 별도 후속 migration에 포함된다. 운영 DB에 후속 migration을 적용하고 Admin과 비인가 사용자의 등록·삭제 테스트를 검증해야 한다.
+
 ## 1. 문서 개요
 
 본 문서는 BLC Care의 개발 단계, 작업 순서, 구현 우선순위, Codex 작업 지시 기준을 정의한다.
@@ -55,6 +61,15 @@ Codex에게 한 번에 전체 시스템을 만들게 하지 않는다.
 ```txt
 BLC Care 전체 앱을 다 만들어줘.
 ```
+
+---
+
+## 2.3 Supabase Keep Alive 환경변수
+
+`.github/workflows/supabase-keepalive.yml`은 `.env.example`과 동일한 이름의 GitHub Actions
+Secrets `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SECRET_KEY`를 사용한다.
+각 Secret에는 해당 Supabase 환경변수 값을 등록한다. 로컬 `.env.local`은 Actions에 자동으로
+전달되지 않으며, 실제 값은 워크플로 파일에 직접 작성하지 않는다.
 
 ---
 

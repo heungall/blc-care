@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Button, Card, Input, Select, Textarea } from "@/components/ui";
 import { api, getApiErrorMessage, type UpdateMemberPayload } from "@/lib/api";
+import { memberStatusOptions } from "@/lib/member-display";
 import type { DataScope } from "@/lib/data-scope";
 import type { Cell, Member, User } from "@/lib/types";
 
@@ -64,7 +65,7 @@ export function MemberEditForm({
 
   return (
     <div className="space-y-5">
-      <Card>
+      <Card variant="input">
         <h2 className="text-lg font-bold">기본 정보 수정</h2>
         <p className="mt-1 text-sm text-slate-500">돌봄에 필요한 범위에서만 정확한 정보를 입력해주세요.</p>
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -98,7 +99,7 @@ export function MemberEditForm({
         </div>
       </Card>
 
-      <Card>
+      <Card variant="input">
         <h2 className="text-lg font-bold">소속 및 상태</h2>
         {!isAdmin && <p className="mt-1 text-sm text-slate-500">소속 셀과 상태 변경은 Admin만 할 수 있습니다.</p>}
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -109,7 +110,7 @@ export function MemberEditForm({
           </Field>
           <Field label="성도 상태">
             <Select value={values.status ?? "active"} disabled={!isAdmin} onChange={(event) => update("status", event.target.value as Member["status"])}>
-              <option value="active">활동</option><option value="dormant">휴면</option><option value="left">이탈</option><option value="archived">보관</option>
+              {memberStatusOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
             </Select>
           </Field>
         </div>

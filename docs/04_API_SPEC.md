@@ -1,6 +1,14 @@
 # BLC Care API Specification
 
+## 헌금 정리 데이터 접근
+
+관리자 화면은 사용자 세션의 Supabase 브라우저 클라이언트로 `offering_accounts`, `offering_transactions`와 성도 이름을 조회한다. 테이블 RLS가 활성 관리자 여부를 재검증하며 일반 사용자와 비로그인 사용자는 접근할 수 없다. 거래 일괄 insert는 하나의 DB 요청이며 제약 조건을 하나라도 위반하면 전체가 실패한다. 수정은 거래 분류, 연결 성도, 용도만 허용한다.
+
+`save_offering_import` RPC는 Admin을 재검증하고 계좌의 거래 최대 500건과 등록 메타데이터를 하나의 트랜잭션으로 저장한다. `delete_offering_import` RPC는 Admin을 재검증하고 한 등록 건의 거래만 삭제한 뒤 삭제자·시각을 기록한다. 브라우저는 거래를 직접 insert 또는 delete 할 수 없다. 실패 시 작업 전체가 롤백된다.
+
 ## 현재 Supabase 런타임
+
+`getAttendanceSheet` 응답의 `members[]`에는 `member_id`, `display_name`, `cell_id: string | null`, `cell_name`, `attendance`가 포함된다. `cell_id`는 성도의 현재 셀 ID로, 클라이언트에서 `getCells`의 표시 순서와 연결해 그룹화한다. 미배정 성도의 `cell_id`는 `null`이다. 조회 범위와 셀 필터는 기존 서버 권한 검증을 유지한다.
 
 2026-06-14부터 브라우저 API client는 동일 출처의 `POST /api/supabase`를 호출한다.
 보호 action은 Supabase Auth HttpOnly 세션을 검증하고 `public.users`의 active, roles,
@@ -359,13 +367,13 @@ Apps Script Web App 특성상 클라이언트는 HTTP 상태 코드만 의존하
   },
   "data": {
     "cell_id": "cell_sample",
-    "week_start_date": "2026-06-08"
+    "week_start_date": "2026-06-07"
   }
 }
 ```
 
-- `week_start_date`를 생략하면 현재 날짜가 포함된 월요일~일요일 주차를 사용한다.
-- `week_start_date`를 입력하면 월요일이어야 한다.
+- `week_start_date`를 생략하면 현재 날짜가 포함된 일요일~토요일 주차를 사용한다.
+- `week_start_date`를 입력하면 일요일이어야 한다.
 - 동일 `cell_id + week_start_date` 리포트가 있으면 기존 기록을 불러온다.
 - 기존 기록은 모두 유지하고, 현재 활동 성도 중 기록이 없는 성도는 `attendance_status = unknown` 기본 기록으로 추가한다.
 - `is_existing`, `report`, `members`, `records`, `can_edit`을 반환한다.
@@ -380,8 +388,8 @@ Apps Script Web App 특성상 클라이언트는 HTTP 상태 코드만 의존하
   },
   "data": {
     "cell_id": "cell_sample",
-    "week_start_date": "2026-06-08",
-    "report_date": "2026-06-14",
+    "week_start_date": "2026-06-07",
+    "report_date": "2026-06-13",
     "overall_summary": "샘플 모임 요약",
     "status": "submitted",
     "records": [
@@ -400,7 +408,7 @@ Apps Script Web App 특성상 클라이언트는 HTTP 상태 코드만 의존하
 
 ### 12.1 저장 및 권한 규칙
 
-- `week_start_date`는 월요일이어야 하며 `report_date`는 해당 주차 안이어야 한다.
+- `week_start_date`는 일요일이어야 하며 `report_date`는 해당 주차 안이어야 한다.
 - Admin은 전체 셀 리포트와 잠긴 리포트를 수정할 수 있다.
 - 새 리포트는 활성 셀에만 생성한다. 이미 존재하는 비활성 셀 리포트는 Admin이 수정할 수 있다.
 - 셀리더는 현재 활성 배정 셀의 해당 주차 리포트만 생성·수정할 수 있다.

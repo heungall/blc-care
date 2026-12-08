@@ -151,6 +151,20 @@ export async function POST(request: Request) {
         }).eq("cell_id", requiredString(data.cell_id, "cell_id")).select("*").single();
         return databaseResult(result.data, result.error);
       }
+      case "setAttendanceRecord": {
+        requireAdmin(isAdmin);
+        return setAttendanceRecord(admin, user, data);
+      }
+      case "setAttendanceRecordBatch": {
+        requireAdmin(isAdmin);
+        return setAttendanceRecordBatch(admin, user, data);
+      }
+      case "reassignMemberCell": {
+        requireAdmin(isAdmin);
+        return reassignMemberCell(admin, user, data);
+      }
+      case "getAttendanceSheet":
+        return getAttendanceSheet(admin, cellIds, data);
       case "getAbsenceAlerts": {
         let query = admin.from("absence_alerts").select("*").order("created_at", { ascending: false });
         if (!isAdmin) query = query.in("cell_id", cellIds!);
@@ -453,6 +467,124 @@ async function saveWeeklyReport(admin: any, user: AppUser, cellIds: string[] | n
     if (error) throw error;
   }
   return getReportDetail(admin, cellIds, reportResult.data.report_id, isAdminScope);
+}
+
+async function setAttendanceRecord(admin: any, user: AppUser, data: Record<string, unknown>) {
+  const memberId = requiredString(data.member_id, "member_id");
+  const weekStartDate = requiredString(data.week_start_date, "week_start_date");
+  const attendanceStatus = requiredString(data.attendance_status, "attendance_status");
+  const { data: member, error: memberError } = await admin.from("members").select("member_id,current_cell_id").eq("member_id", memberId).single();
+  if (memberError) throw memberError;
+  const cellId = member.current_cell_id;
+  const week = getWeekRange(weekStartDate);
+  const { data: existing } = await admin.from("weekly_cell_reports").select("report_id").eq("cell_id", cellId).eq("week_start_date", week.week_start_date).maybeSingle();
+  let reportId: string;
+  if (existing) {
+    reportId = existing.report_id;
+  } else {
+    const { data: newReport, error: reportError } = await admin.from("weekly_cell_reports").insert({
+      cell_id: cellId, week_start_date: week.week_start_date, week_end_date: week.week_end_date,
+      leader_user_id: user.user_id, status: "draft",
+    }).select("report_id").single();
+    if (reportError) throw reportError;
+    reportId = newReport.report_id;
+  }
+  const { error } = await admin.from("weekly_member_records").upsert({
+    report_id: reportId, member_id: memberId, cell_id: cellId, week_start_date: week.week_start_date,
+    attendance_status: attendanceStatus, created_by: user.user_id, updated_by: user.user_id,
+  }, { onConflict: "report_id,member_id" });
+  if (error) throw error;
+  return success({ member_id: memberId, week_start_date: week.week_start_date, attendance_status: attendanceStatus });
+}
+
+async function setAttendanceRecordBatch(admin: any, user: AppUser, data: Record<string, unknown>) {
+  const records = data.records as Array<{ member_id: string; week_start_date: string; attendance_status: string }>;
+  if (!Array.isArray(records) || !records.length) throw new ActionError("BAD_REQUEST", "records가 필요합니다.", 400);
+  const memberIds = [...new Set(records.map((r) => r.member_id))];
+  const { data: members, error: membersError } = await admin.from("members").select("member_id,current_cell_id").in("member_id", memberIds);
+  if (membersError) throw membersError;
+  const memberCellMap = new Map((members ?? []).map((m: any) => [m.member_id, m.current_cell_id]));
+  const reportCache = new Map<string, string>();
+  for (const record of records) {
+    const cellId = memberCellMap.get(record.member_id);
+    if (!cellId) continue;
+    const week = getWeekRange(record.week_start_date);
+    const key = `${cellId}:${week.week_start_date}`;
+    if (reportCache.has(key)) continue;
+    const { data: existing } = await admin.from("weekly_cell_reports").select("report_id").eq("cell_id", cellId).eq("week_start_date", week.week_start_date).maybeSingle();
+    if (existing) { reportCache.set(key, existing.report_id); continue; }
+    const { data: newReport, error: reportError } = await admin.from("weekly_cell_reports").insert({
+      cell_id: cellId, week_start_date: week.week_start_date, week_end_date: week.week_end_date,
+      leader_user_id: user.user_id, status: "draft",
+    }).select("report_id").single();
+    if (reportError) throw reportError;
+    reportCache.set(key, newReport.report_id);
+  }
+  const rows = records.map((record) => {
+    const cellId = memberCellMap.get(record.member_id)!;
+    const week = getWeekRange(record.week_start_date);
+    const key = `${cellId}:${week.week_start_date}`;
+    return {
+      report_id: reportCache.get(key)!, member_id: record.member_id, cell_id: cellId,
+      week_start_date: week.week_start_date, attendance_status: record.attendance_status,
+      created_by: user.user_id, updated_by: user.user_id,
+    };
+  }).filter((r) => r.report_id);
+  if (rows.length) {
+    const { error } = await admin.from("weekly_member_records").upsert(rows, { onConflict: "report_id,member_id" });
+    if (error) throw error;
+  }
+  return success({ records: rows.map((r) => ({ member_id: r.member_id, week_start_date: r.week_start_date, attendance_status: r.attendance_status })) });
+}
+
+async function reassignMemberCell(admin: any, user: AppUser, data: Record<string, unknown>) {
+  const memberId = requiredString(data.member_id, "member_id");
+  const newCellId = requiredString(data.cell_id, "cell_id");
+  const { data: cell, error: cellError } = await admin.from("cells").select("cell_id").eq("cell_id", newCellId).eq("active", true).single();
+  if (cellError || !cell) throw new ActionError("BAD_REQUEST", "활성 셀을 선택해주세요.", 400);
+  const { data: member, error: memberError } = await admin.from("members").select("member_id,current_cell_id").eq("member_id", memberId).single();
+  if (memberError) throw memberError;
+  if (member.current_cell_id === newCellId) return success({ member_id: memberId, cell_id: newCellId });
+  const today = new Date().toISOString().slice(0, 10);
+  await admin.from("cell_member_history").update({ end_date: today }).eq("member_id", memberId).is("end_date", null);
+  await admin.from("cell_member_history").insert({
+    member_id: memberId, from_cell_id: member.current_cell_id, to_cell_id: newCellId,
+    start_date: today, reason: "cell reassignment", changed_by: user.user_id,
+  });
+  const { error: updateError } = await admin.from("members").update({ current_cell_id: newCellId, updated_by: user.user_id }).eq("member_id", memberId);
+  if (updateError) throw updateError;
+  return success({ member_id: memberId, cell_id: newCellId });
+}
+
+async function getAttendanceSheet(admin: any, cellIds: string[] | null, data: Record<string, unknown>) {
+  const fromDate = requiredString(data.from_date, "from_date");
+  const toDate = requiredString(data.to_date, "to_date");
+  const sheetCellId = typeof data.cell_id === "string" && data.cell_id ? data.cell_id : null;
+  if (sheetCellId) assertCellAccess(cellIds, sheetCellId);
+  let membersQuery = admin.from("members")
+    .select("member_id,display_name,current_cell_id,cells:current_cell_id(cell_name)")
+    .eq("status", "active").order("display_name");
+  if (sheetCellId) membersQuery = membersQuery.eq("current_cell_id", sheetCellId);
+  else if (cellIds) membersQuery = membersQuery.in("current_cell_id", cellIds);
+  let recordsQuery = admin.from("weekly_member_records")
+    .select("member_id,week_start_date,attendance_status")
+    .gte("week_start_date", fromDate).lte("week_start_date", toDate);
+  if (sheetCellId) recordsQuery = recordsQuery.eq("cell_id", sheetCellId);
+  else if (cellIds) recordsQuery = recordsQuery.in("cell_id", cellIds);
+  const [membersResult, recordsResult] = await Promise.all([membersQuery, recordsQuery]);
+  if (membersResult.error) throw membersResult.error;
+  if (recordsResult.error) throw recordsResult.error;
+  const attendanceMap = new Map<string, Record<string, string>>();
+  for (const record of recordsResult.data ?? []) {
+    if (!attendanceMap.has(record.member_id)) attendanceMap.set(record.member_id, {});
+    attendanceMap.get(record.member_id)![record.week_start_date] = record.attendance_status;
+  }
+  return success({
+    members: (membersResult.data ?? []).map((m: any) => ({
+      member_id: m.member_id, display_name: m.display_name, cell_id: m.current_cell_id ?? null, cell_name: m.cells?.cell_name ?? "",
+      attendance: attendanceMap.get(m.member_id) ?? {},
+    })),
+  });
 }
 
 async function convertNewcomer(admin: any, user: AppUser, data: Record<string, unknown>) {

@@ -5,20 +5,20 @@ import { useState } from "react";
 import { useApiData } from "@/hooks/use-api-data";
 import { MemberAvatar } from "@/components/member-avatar";
 import { MemberCard } from "@/components/member-card";
+import { MemberListSkeleton } from "@/components/skeletons";
 import { MemberStatusBadge } from "@/components/status-badge";
 import { useAuth } from "@/components/auth-provider";
 import { PageHeader } from "@/components/page-header";
-import { Button, EmptyState, ErrorState, Input, LoadingState, Select } from "@/components/ui";
+import { Button, EmptyState, ErrorState, Input, Select } from "@/components/ui";
 import { api } from "@/lib/api";
+import { sortCellsForDisplay } from "@/lib/cell-display";
+import { memberStatusOptions } from "@/lib/member-display";
 import type { MemberStatus } from "@/lib/types";
 
 const pageSize = 20;
 const statusOptions: Array<{ value: "all" | MemberStatus; label: string }> = [
   { value: "all", label: "전체 상태" },
-  { value: "active", label: "활동" },
-  { value: "dormant", label: "휴면" },
-  { value: "left", label: "출석 중단" },
-  { value: "archived", label: "보관" },
+  ...memberStatusOptions,
 ];
 
 export default function MembersPage() {
@@ -39,7 +39,7 @@ export default function MembersPage() {
     page,
     page_size: pageSize,
   }), [user.email, leaderMode, query, cellId, status, sort, page]);
-  const cells = cellsState.data ?? [];
+  const cells = sortCellsForDisplay(cellsState.data ?? []);
   const members = membersState.data?.items ?? [];
   const pagination = membersState.data?.pagination;
   const totalPages = pagination?.total_pages ?? 1;
@@ -93,7 +93,7 @@ export default function MembersPage() {
           <option value="name_desc">이름 내림차순</option>
         </Select>
       </div>
-      {(cellsState.loading || membersState.loading) && <LoadingState />}
+      {(cellsState.loading || membersState.loading) && <MemberListSkeleton />}
       {(cellsState.error || membersState.error) && <ErrorState onRetry={() => { void cellsState.reload(); void membersState.reload(); }}>{cellsState.error || membersState.error}</ErrorState>}
       {!cellsState.loading && !membersState.loading && !cellsState.error && !membersState.error && (
         members.length ? (
