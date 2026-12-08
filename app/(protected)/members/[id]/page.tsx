@@ -106,9 +106,9 @@ export default function MemberDetailPage() {
               <SummaryItem label="신앙 상태">{faithSummary || "입력 없음"}</SummaryItem>
             </div>
 
-            <details className="mt-5 rounded-xl border border-slate-200 bg-slate-50">
-              <summary className="focus-ring cursor-pointer rounded-xl px-4 py-3 text-sm font-semibold text-slate-700">전체 정보 보기</summary>
-              <dl className="grid gap-x-6 gap-y-4 border-t border-slate-200 px-4 py-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
+            <details className="mt-5 border-t border-slate-200">
+              <summary className="focus-ring cursor-pointer py-3 text-sm font-semibold text-slate-700">전체 정보 보기</summary>
+              <dl className="grid gap-x-6 gap-y-4 border-t border-slate-200 py-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
                 <Info label="본명" value={member.full_name} />
                 <Info label="표시 이름" value={member.display_name} />
                 <Info label="별칭" value={member.name_aliases.join(", ")} />
@@ -176,7 +176,7 @@ export default function MemberDetailPage() {
 }
 
 function SummaryItem({ label, children }: { label: string; children: React.ReactNode }) {
-  return <div className="rounded-xl bg-slate-50 px-4 py-3"><p className="text-xs font-semibold text-slate-500">{label}</p><div className="mt-1 flex min-h-9 items-center justify-between gap-3 text-sm font-semibold text-slate-800">{children}</div></div>;
+  return <div className="border-t border-slate-200 py-3"><p className="text-xs font-semibold text-slate-500">{label}</p><div className="mt-1 flex min-h-9 items-center justify-between gap-3 text-sm font-semibold text-slate-800">{children}</div></div>;
 }
 
 function Info({ label, value, className = "" }: { label: string; value?: string | number; className?: string }) {

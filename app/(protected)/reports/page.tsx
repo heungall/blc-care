@@ -53,8 +53,7 @@ export default function ReportsPage() {
                 </div>
                 <div className="overflow-hidden rounded-xl border border-slate-200 bg-white divide-y divide-slate-100">
                   {weekReports.map((report) => (
-                    <div key={report.report_id} className="flex items-center gap-3 px-4 py-3 transition hover:bg-slate-50">
-                      <div className={`size-2 rounded-full ${statusDot(report.status)}`} />
+                    <div key={report.report_id} className="flex items-center gap-3 px-4 py-3 hover:bg-slate-50">
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="text-sm font-semibold">{report.cell_name}</span>
@@ -73,15 +72,6 @@ export default function ReportsPage() {
       )}
     </>
   );
-}
-
-function statusDot(status: string): string {
-  switch (status) {
-    case "submitted": return "bg-green-400";
-    case "locked": return "bg-blue-400";
-    case "draft": return "bg-amber-400";
-    default: return "bg-slate-300";
-  }
 }
 
 function fmtDate(value: string): string {

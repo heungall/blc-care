@@ -3,36 +3,13 @@
 import { useState } from "react";
 import { Badge, Button, Card } from "@/components/ui";
 import {
+  attendanceStatusOptions,
   getAttendanceStatusLabel,
   getAttendanceStatusMarker,
   getAttendanceStatusShortLabel,
   getAttendanceStatusTone,
 } from "@/lib/attendance";
 import type { AttendanceStatus, Member, WeeklyMemberRecord } from "@/lib/types";
-
-const attendanceOptions: Array<{
-  value: AttendanceStatus;
-  selectedClassName: string;
-}> = [
-  { value: "present", selectedClassName: "border-green-600 bg-green-600 text-white" },
-  { value: "absent", selectedClassName: "border-rose-600 bg-rose-600 text-white" },
-  { value: "excused", selectedClassName: "border-amber-500 bg-amber-500 text-white" },
-  { value: "unknown", selectedClassName: "border-slate-500 bg-slate-500 text-white" },
-];
-
-const memberStatusStyles: Record<AttendanceStatus, string> = {
-  present: "border-green-300 bg-green-50 text-green-800 hover:bg-green-100",
-  absent: "border-rose-300 bg-rose-50 text-rose-800 hover:bg-rose-100",
-  excused: "border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100",
-  unknown: "border-slate-200 bg-white text-slate-700 hover:bg-slate-50",
-};
-
-const memberStatusDots: Record<AttendanceStatus, string> = {
-  present: "bg-green-500",
-  absent: "bg-rose-500",
-  excused: "bg-amber-500",
-  unknown: "bg-slate-300",
-};
 
 export function AttendanceOverview({
   members,
@@ -46,7 +23,7 @@ export function AttendanceOverview({
   const [inputMode, setInputMode] = useState<AttendanceStatus>("present");
   const getStatus = (memberId: string) =>
     records.find((record) => record.member_id === memberId)?.attendance_status ?? "unknown";
-  const counts = attendanceOptions.reduce<Record<AttendanceStatus, number>>(
+  const counts = attendanceStatusOptions.reduce<Record<AttendanceStatus, number>>(
     (result, option) => ({
       ...result,
       [option.value]: members.filter((member) => getStatus(member.member_id) === option.value).length,
@@ -84,7 +61,7 @@ export function AttendanceOverview({
       </div>
 
       <div className="mt-4 flex flex-wrap gap-2" aria-label="출결 현황">
-        {attendanceOptions.map((option) => (
+        {attendanceStatusOptions.map((option) => (
           <Badge key={option.value} tone={getAttendanceStatusTone(option.value)}>
             {getAttendanceStatusMarker(option.value)} {getAttendanceStatusLabel(option.value)} {counts[option.value]}명
           </Badge>
@@ -94,16 +71,16 @@ export function AttendanceOverview({
       <div className="mt-5">
         <p className="text-sm font-semibold">입력할 상태</p>
         <div className="mt-2 grid grid-cols-4 gap-1.5 sm:gap-2" role="group" aria-label="출결 입력 상태 선택">
-          {attendanceOptions.map((option) => {
+          {attendanceStatusOptions.map((option) => {
             const selected = inputMode === option.value;
             return (
               <button
                 key={option.value}
                 type="button"
                 aria-pressed={selected}
-                className={`focus-ring min-h-10 whitespace-nowrap rounded-xl border px-1 py-2 text-xs font-semibold transition sm:px-3 sm:text-sm ${
+                className={`focus-ring min-h-10 whitespace-nowrap rounded-xl border px-1 py-2 text-xs font-semibold sm:px-3 sm:text-sm ${
                   selected
-                    ? option.selectedClassName
+                    ? "border-blue-500 bg-blue-50 text-blue-700"
                     : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
                 }`}
                 onClick={() => setInputMode(option.value)}
@@ -125,13 +102,12 @@ export function AttendanceOverview({
             <button
               key={member.member_id}
               type="button"
-              className={`focus-ring flex min-h-10 min-w-0 items-center gap-1.5 rounded-lg border px-2 py-1.5 text-left transition ${memberStatusStyles[status]}`}
+              className="focus-ring flex min-h-10 min-w-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-left text-slate-700 hover:border-blue-300"
               aria-label={`${member.display_name}, 현재 ${statusLabel}, ${inputModeLabel}으로 변경`}
               onClick={() => onChange(member.member_id, inputMode)}
               title={`${member.display_name} · ${statusLabel}`}
             >
-              <span className={`size-2 shrink-0 rounded-full ${memberStatusDots[status]}`} aria-hidden="true" />
-              <span className="shrink-0 rounded bg-white/70 px-1 text-[10px] font-bold" aria-hidden="true">
+              <span className="shrink-0 text-[10px] font-bold" aria-hidden="true">
                 {getAttendanceStatusShortLabel(status)}
               </span>
               <span className="min-w-0 truncate text-xs font-semibold sm:text-sm">{member.display_name}</span>
@@ -141,7 +117,7 @@ export function AttendanceOverview({
       </div>
 
       {counts.unknown > 0 && (
-        <p className="mt-4 text-sm font-semibold text-amber-800">
+        <p className="mt-4 text-sm font-semibold text-slate-800">
           아직 확인하지 않은 인원이 {counts.unknown}명 있습니다.
         </p>
       )}

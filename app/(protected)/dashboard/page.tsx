@@ -44,10 +44,10 @@ export default function DashboardPage() {
 
       {/* Top metrics: compact horizontal bar */}
       <div className="mb-6 grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <MetricTile label="이번 주 리포트" value={`${submittedReports}/${cells.length}`} sub={missingReports ? `${missingReports}개 미제출` : "제출 완료"} tone={missingReports ? "warning" : "success"} />
-        <MetricTile label="미해결 특이사항" value={`${unresolved}건`} sub={unresolvedMembers.length ? `${unresolvedMembers.length}명` : "없음"} tone={unresolved ? "warning" : "neutral"} />
-        <MetricTile label="장기결석" value={`${longAbsenceItems.length}명`} sub="3개월 기준" tone={longAbsenceItems.length ? "warning" : "neutral"} />
-        <MetricTile label={leaderMode ? "담당 인원" : "전체 인원"} value={`${members.length}명`} sub={`${cells.length}개 셀`} tone="neutral" />
+        <MetricTile label="이번 주 리포트" value={`${submittedReports}/${cells.length}`} sub={missingReports ? `${missingReports}개 미제출` : "제출 완료"} />
+        <MetricTile label="미해결 특이사항" value={`${unresolved}건`} sub={unresolvedMembers.length ? `${unresolvedMembers.length}명` : "없음"} />
+        <MetricTile label="장기결석" value={`${longAbsenceItems.length}명`} sub="3개월 기준" />
+        <MetricTile label={leaderMode ? "담당 인원" : "전체 인원"} value={`${members.length}명`} sub={`${cells.length}개 셀`} />
       </div>
 
       {/* Main content: 2 columns */}
@@ -63,7 +63,6 @@ export default function DashboardPage() {
               <div className="mt-4 divide-y divide-slate-100">
                 {reportWorkItems.map((item) => (
                   <div key={item.cell_id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
-                    <div className={`size-2 rounded-full ${item.status === "missing" ? "bg-amber-400" : item.status === "submitted" ? "bg-green-400" : "bg-slate-300"}`} />
                     <span className="flex-1 text-sm font-semibold">{item.cell_name}</span>
                     <ReportWorkStatusBadge status={item.status} />
                   </div>
@@ -80,7 +79,7 @@ export default function DashboardPage() {
             {reports.length ? (
               <div className="mt-4 divide-y divide-slate-100">
                 {reports.slice(0, 5).map((report) => (
-                  <Link key={report.report_id} href={`/reports/${report.report_id}`} className="focus-ring flex items-center gap-3 py-3 first:pt-0 last:pb-0 transition hover:bg-blue-50 -mx-2 px-2 rounded-lg">
+                  <Link key={report.report_id} href={`/reports/${report.report_id}`} className="focus-ring flex items-center gap-3 py-3 first:pt-0 last:pb-0 hover:bg-blue-50 -mx-2 px-2 rounded-lg">
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-semibold">{report.cell_name}</p>
                       <p className="mt-0.5 text-xs text-slate-400">{report.week_start_date} 주차 · {report.record_count}명</p>
@@ -105,7 +104,7 @@ export default function DashboardPage() {
                   </div>
                   <div className="mt-4 divide-y divide-slate-100">
                     {unresolvedMembers.slice(0, 8).map((member) => (
-                      <Link key={member.member_id} href={`/members/${member.member_id}`} className="focus-ring flex items-center gap-3 py-2.5 first:pt-0 last:pb-0 transition hover:bg-blue-50 -mx-2 px-2 rounded-lg">
+                      <Link key={member.member_id} href={`/members/${member.member_id}`} className="focus-ring flex items-center gap-3 py-2.5 first:pt-0 last:pb-0 hover:bg-blue-50 -mx-2 px-2 rounded-lg">
                         <div className="min-w-0 flex-1">
                           <p className="text-sm font-semibold">{member.display_name}</p>
                           <p className="text-xs text-slate-400">{member.current_cell_name ?? "미지정"}</p>
@@ -120,11 +119,11 @@ export default function DashboardPage() {
                 <Card>
                   <div className="flex items-center justify-between">
                     <h2 className="text-base font-bold">장기결석</h2>
-                    <Badge tone={longAbsenceItems.length ? "warning" : "neutral"}>{longAbsenceItems.length}명</Badge>
+                    <Badge>{longAbsenceItems.length}명</Badge>
                   </div>
                   <div className="mt-4 divide-y divide-slate-100">
                     {longAbsenceItems.slice(0, 8).map((item) => (
-                      <Link key={item.member_id} href={`/members/${item.member_id}`} className="focus-ring flex items-center gap-3 py-2.5 first:pt-0 last:pb-0 transition hover:bg-blue-50 -mx-2 px-2 rounded-lg">
+                      <Link key={item.member_id} href={`/members/${item.member_id}`} className="focus-ring flex items-center gap-3 py-2.5 first:pt-0 last:pb-0 hover:bg-blue-50 -mx-2 px-2 rounded-lg">
                         <div className="min-w-0 flex-1">
                           <p className="text-sm font-semibold">{item.display_name}</p>
                           <p className="text-xs text-slate-400">{item.current_cell_name ?? "미지정"}</p>
@@ -147,10 +146,9 @@ export default function DashboardPage() {
   );
 }
 
-function MetricTile({ label, value, sub, tone }: { label: string; value: string; sub: string; tone: "neutral" | "warning" | "success" }) {
-  const border = tone === "warning" ? "border-l-amber-400" : tone === "success" ? "border-l-green-400" : "border-l-slate-300";
+function MetricTile({ label, value, sub }: { label: string; value: string; sub: string }) {
   return (
-    <div className={`rounded-xl border border-slate-200 border-l-4 ${border} bg-white px-4 py-3`}>
+    <div className="rounded-xl border border-slate-200 bg-white px-4 py-3">
       <p className="text-xs font-semibold text-slate-400">{label}</p>
       <p className="mt-1 text-2xl font-bold">{value}</p>
       <p className="mt-0.5 text-xs text-slate-500">{sub}</p>

@@ -22,10 +22,10 @@ export function ReportStatusBadge({ status }: { status: ReportStatus }) {
   const config = {
     draft: ["작성 중", "warning", "!"],
     submitted: ["제출 완료", "success", "✓"],
-    locked: ["잠김", "neutral", "🔒"],
+    locked: ["잠김", "neutral", null],
   } as const;
   const [label, tone, marker] = config[status];
-  return <Badge tone={tone} marker={marker} srLabel="리포트 상태">{label}</Badge>;
+  return <Badge tone={tone} marker={marker ?? undefined} srLabel="리포트 상태">{label}</Badge>;
 }
 
 export function NewcomerStatusBadge({ status }: { status: NewcomerStatus }) {

@@ -106,8 +106,8 @@ export default function AdminMemberImportPage() {
       {serverError && <ErrorState>{serverError}</ErrorState>}
       {serverDetails.length > 0 && <ValidationErrors errors={serverDetails} />}
       {importedCount !== null && (
-        <Card className="border-green-200 bg-green-50">
-          <p className="font-bold text-green-800">성도 {importedCount}명을 등록했습니다.</p>
+        <Card className="border-slate-200 bg-slate-50">
+          <p className="font-bold text-slate-800">성도 {importedCount}명을 등록했습니다.</p>
         </Card>
       )}
 
@@ -169,12 +169,12 @@ export default function AdminMemberImportPage() {
 
 function ValidationErrors({ errors }: { errors: Array<{ row: number; message: string }> }) {
   return (
-    <Card className="border-rose-200 bg-rose-50">
-      <h2 className="font-bold text-rose-800">CSV 오류 {errors.length}건</h2>
-      <ul className="mt-3 space-y-2 text-sm text-rose-800">
+    <Card className="border-slate-200 bg-slate-50">
+      <h2 className="font-bold text-slate-800">CSV 오류 {errors.length}건</h2>
+      <ul className="mt-3 space-y-2 text-sm text-slate-800">
         {errors.slice(0, 20).map((error, index) => <li key={`${error.row}-${index}`}>{error.row}행: {error.message}</li>)}
       </ul>
-      {errors.length > 20 && <p className="mt-3 text-xs text-rose-700">앞의 20건만 표시합니다.</p>}
+      {errors.length > 20 && <p className="mt-3 text-xs text-slate-700">앞의 20건만 표시합니다.</p>}
     </Card>
   );
 }

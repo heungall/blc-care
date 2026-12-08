@@ -67,7 +67,7 @@ export default function AdminNewcomersPage() {
             <Select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as NewcomerStatus | "all")}><option value="all">전체 상태</option><option value="new">신규</option><option value="contacted">연락 완료</option><option value="converted">성도 전환 완료</option><option value="archived">보관</option></Select>
           </div>
           <div className="grid gap-5 lg:grid-cols-[0.9fr_1.2fr]">
-            <div className="space-y-3">{filtered.length ? filtered.map((item) => <button key={item.newcomer_id} type="button" onClick={() => { setSelectedId(item.newcomer_id); setMessage(""); setActionError(""); }} className={`focus-ring w-full rounded-2xl border bg-white p-4 text-left shadow-sm ${selectedId === item.newcomer_id ? "border-blue-500 ring-2 ring-blue-100" : "border-slate-200"}`}><div className="flex items-center justify-between gap-3"><span className="font-bold">{item.name}</span><NewcomerStatusBadge status={item.status} /></div><p className="mt-2 text-sm text-slate-500">{item.visit_channel || "방문 경로 미입력"} · {item.submitted_at.slice(0, 10)}</p></button>) : <EmptyState>표시할 새신자 정보가 없습니다.</EmptyState>}</div>
+            <div className="space-y-3">{filtered.length ? filtered.map((item) => <button key={item.newcomer_id} type="button" onClick={() => { setSelectedId(item.newcomer_id); setMessage(""); setActionError(""); }} className={`focus-ring w-full rounded-2xl border bg-white p-4 text-left ${selectedId === item.newcomer_id ? "border-blue-500" : "border-slate-200"}`}><div className="flex items-center justify-between gap-3"><span className="font-bold">{item.name}</span><NewcomerStatusBadge status={item.status} /></div><p className="mt-2 text-sm text-slate-500">{item.visit_channel || "방문 경로 미입력"} · {item.submitted_at.slice(0, 10)}</p></button>) : <EmptyState>표시할 새신자 정보가 없습니다.</EmptyState>}</div>
             {selected ? (
               <Card>
                 <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-bold">{selected.name}</h2><NewcomerStatusBadge status={selected.status} /></div>
@@ -77,8 +77,8 @@ export default function AdminNewcomersPage() {
                   <label className="text-sm font-semibold">전환 셀<Select className="mt-2" value={conversionCellId} onChange={(event) => setConversionCellId(event.target.value)}>{(cellsState.data ?? []).map((cell) => <option key={cell.cell_id} value={cell.cell_id}>{cell.cell_name}</option>)}</Select></label>
                 </div>
                 <label className="mt-4 block text-sm font-semibold">Admin 메모<Textarea className="mt-2 min-h-24" value={selected.admin_memo ?? ""} onChange={(event) => updateSelected({ admin_memo: event.target.value })} /></label>
-                {message && <p className="mt-4 rounded-xl bg-green-50 p-3 text-sm font-semibold text-green-700">{message}</p>}
-                {actionError && <p className="mt-4 rounded-xl bg-rose-50 p-3 text-sm font-semibold text-rose-700">{actionError}</p>}
+                {message && <p className="mt-4 rounded-xl bg-slate-50 p-3 text-sm font-semibold text-slate-700">{message}</p>}
+                {actionError && <p className="mt-4 rounded-xl bg-slate-50 p-3 text-sm font-semibold text-slate-700">{actionError}</p>}
                 <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:justify-end">
                   <Button type="button" variant="secondary" disabled={saving || selected.status === "converted"} onClick={() => void runAction(() => api.updateNewcomer(user, selected.newcomer_id, selected.status, selected.admin_memo ?? ""), "상태와 메모를 저장했습니다.")}>상태와 메모 저장</Button>
                   <Button type="button" disabled={saving || selected.status === "converted" || !conversionCellId} onClick={() => void runAction(async () => (await api.convertNewcomer(user, selected.newcomer_id, conversionCellId)).newcomer, "성도 전환을 완료했습니다.")}>성도 DB 전환</Button>
@@ -93,5 +93,5 @@ export default function AdminNewcomersPage() {
 }
 
 function Detail({ label, value }: { label: string; value?: string }) {
-  return <div className="rounded-xl bg-slate-50 p-3"><dt className="text-xs font-semibold text-slate-400">{label}</dt><dd className="mt-1 text-slate-700">{value || "입력 없음"}</dd></div>;
+  return <div className="border-t border-slate-200 pt-3"><dt className="text-xs font-semibold text-slate-400">{label}</dt><dd className="mt-1 text-slate-700">{value || "입력 없음"}</dd></div>;
 }

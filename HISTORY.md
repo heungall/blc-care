@@ -2201,3 +2201,13 @@ BLC Care 개발 이력을 기록하는 문서입니다.
 * 남은 TODO: 기존 UI의 브라우저 확인. INT-001은 사용자 재개 요청 대기.
 
 ---
+
+---
+
+## 2026-12-08 - 화면 장식 정리
+
+* 변경 화면은 대시보드, 출석부, 성도, 리포트 및 공통 UI를 사용하는 관리·입력 화면이다. 기존 흰색, 본문색, slate 회색, 파랑을 사용하고 카드 그림자, 옆 색 띠, 장식용 이모지와 로딩 애니메이션을 걷어냈다.
+* 주요 변경 파일은 `components/ui.tsx`, `components/skeletons.tsx`, `components/attendance-overview.tsx`, `app/(protected)/attendance/page.tsx`, `app/(protected)/members/[id]/page.tsx`, `app/(protected)/reports/[id]/page.tsx`다. 내부 카드형 묶음은 행과 구분선으로 정리했으며 `docs/09_DESIGN_SYSTEM.md`에 같은 기준을 반영했다.
+* 진단 기준과 맞추기 위해 원격 `master`의 `8c7f496`을 로컬에 병합했다.
+* 개발 서버에서 로그인 화면 응답을 확인했다. Chrome 390px과 1440px에서 가상 데이터로 진단 대상 다섯 화면의 문구·조작 요소를 변경 전과 비교하고 각 화면의 주요 조작을 확인했다. 린트, 타입 검사, 테스트, `git diff --check`를 실행했다.
+* 남은 TODO 없음.

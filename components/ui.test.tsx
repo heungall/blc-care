@@ -10,6 +10,7 @@ describe("Badge", () => {
     expect(markup).toContain("✓");
     expect(markup).toContain("출결 상태");
     expect(markup).toContain("출석");
+    expect(markup).toContain("bg-slate-100 text-slate-700");
   });
 });
 
@@ -24,6 +25,7 @@ describe("Skeleton", () => {
     expect(markup).toContain('role="status"');
     expect(markup).toContain("목록을 불러오는 중입니다.");
     expect(markup).toContain('aria-hidden="true"');
+    expect(markup).not.toContain("animate-");
   });
 });
 
@@ -34,5 +36,7 @@ describe("Card", () => {
     expect(markup).toContain("bg-slate-50/70");
     expect(markup).toContain("p-4");
     expect(markup).toContain("민감 정보");
+    expect(markup).toContain("border-slate-200");
+    expect(markup).not.toContain("shadow-");
   });
 });

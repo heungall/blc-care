@@ -103,11 +103,11 @@ export function NewcomerForm() {
           <input type="checkbox" className="mt-1 size-4" {...register("privacy_agreed")} />
           <span>개인정보 수집 및 이용에 동의합니다. <strong className="text-blue-700">(필수)</strong></span>
         </label>
-        {errors.privacy_agreed && <p className="mt-2 text-sm text-rose-700">{errors.privacy_agreed.message}</p>}
+        {errors.privacy_agreed && <p className="mt-2 text-sm text-slate-700">{errors.privacy_agreed.message}</p>}
       </Card>
 
       <Button type="submit" className="w-full" disabled={isSubmitting}>등록 내용 제출</Button>
-      {errors.root?.message && <p className="rounded-xl bg-rose-50 p-3 text-center text-sm text-rose-700">{errors.root.message}</p>}
+      {errors.root?.message && <p className="rounded-xl bg-slate-50 p-3 text-center text-sm text-slate-700">{errors.root.message}</p>}
       <p className="text-center text-xs text-slate-400">제출 내용은 허가된 담당자만 확인할 수 있습니다.</p>
     </form>
   );
@@ -128,7 +128,7 @@ function Field({
     <label className="block text-sm font-semibold">
       {label} {required && <span className="text-blue-700">(필수)</span>}
       <div className="mt-2">{children}</div>
-      {error && <p className="mt-2 text-sm font-normal text-rose-700">{error}</p>}
+      {error && <p className="mt-2 text-sm font-normal text-slate-700">{error}</p>}
     </label>
   );
 }

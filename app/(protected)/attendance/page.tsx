@@ -158,7 +158,7 @@ export default function AttendancePage() {
             <button
               key={opt.value}
               type="button"
-              className={`focus-ring flex min-h-9 items-center justify-center rounded-full px-3 text-sm font-bold transition ${statusStyle(opt.value)} ${paintStatus === opt.value ? "ring-2 ring-blue-500 ring-offset-2" : "hover:ring-2 hover:ring-blue-300"}`}
+              className={`focus-ring flex min-h-9 items-center justify-center rounded-full border px-3 text-sm font-bold ${paintStatus === opt.value ? "border-blue-500 bg-blue-50 text-blue-700" : "border-slate-200 bg-white text-slate-700 hover:border-blue-300"}`}
               aria-label={`${opt.label} 지정`}
               aria-pressed={paintStatus === opt.value}
               title={`${opt.label} — 선택 후 셀을 클릭하거나 드래그하세요`}
@@ -175,13 +175,13 @@ export default function AttendancePage() {
         </div>
       )}
 
-      {error && <p className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</p>}
+      {error && <p className="mb-4 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">{error}</p>}
       {loading && <LoadingState>출석 데이터를 불러오는 중입니다.</LoadingState>}
       {loadError && <ErrorState onRetry={() => { void cellsState.reload(); void sheetState.reload(); }}>{loadError}</ErrorState>}
 
       {!loading && !loadError && (
         members.length ? (
-          <div className={`overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm ${paintStatus ? "select-none" : ""}`}>
+          <div className={`overflow-x-auto rounded-2xl border border-slate-200 bg-white ${paintStatus ? "select-none" : ""}`}>
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50">
@@ -203,7 +203,7 @@ export default function AttendancePage() {
                 {grouped.map(({ cell_id: groupId, cell_name: cellName, members: cellMembers }) => (
                   <Fragment key={groupId ?? "unassigned"}>
                     <tr>
-                      <td colSpan={totalCols} className="border-l-4 border-l-blue-400 bg-blue-50/60 px-4 py-2 text-xs font-bold text-slate-700">
+                      <td colSpan={totalCols} className="border-t border-slate-200 bg-slate-50 px-4 py-2 text-xs font-bold text-slate-700">
                         {cellName} <span className="ml-1 font-normal text-slate-400">{cellMembers.length}명</span>
                       </td>
                     </tr>
@@ -222,7 +222,7 @@ export default function AttendancePage() {
                                 {isAdmin ? (
                                   <button
                                     type="button"
-                                    className={`focus-ring inline-flex size-6 items-center justify-center rounded-full text-[11px] font-bold transition hover:ring-2 hover:ring-blue-300 disabled:opacity-50 ${paintStatus ? "cursor-crosshair" : ""}`}
+                                    className={`focus-ring inline-flex size-6 items-center justify-center rounded-full text-[11px] font-bold hover:bg-blue-50 disabled:opacity-50 ${paintStatus ? "cursor-crosshair" : ""}`}
                                     disabled={saving}
                                     onMouseDown={(e) => { e.preventDefault(); handleCellMouseDown(m.member_id, w); }}
                                     onMouseEnter={() => handleCellMouseEnter(m.member_id, w)}
@@ -230,7 +230,7 @@ export default function AttendancePage() {
                                     aria-label={`${m.display_name}, ${w}, ${s ? getAttendanceStatusLabel(s) : "기록 없음"}`}
                                   >
                                     {s ? (
-                                      <span className={`inline-flex size-6 items-center justify-center rounded-full ${statusStyle(s)}`}>
+                                      <span className="text-slate-700">
                                         {getAttendanceSheetMarker(s)}
                                       </span>
                                     ) : (
@@ -239,7 +239,7 @@ export default function AttendancePage() {
                                   </button>
                                 ) : (
                                   s ? (
-                                    <span className={`inline-flex size-6 items-center justify-center rounded-full text-[11px] font-bold ${statusStyle(s)}`} title={getAttendanceStatusLabel(s)}>
+                                    <span className="inline-flex size-6 items-center justify-center text-[11px] font-bold text-slate-700" title={getAttendanceStatusLabel(s)}>
                                       <span aria-hidden="true">{getAttendanceSheetMarker(s)}</span>
                                       <span className="sr-only">{getAttendanceStatusLabel(s)}</span>
                                     </span>
@@ -256,7 +256,7 @@ export default function AttendancePage() {
                               </td>
                             );
                           })}
-                          <td className={`border-l border-slate-100 px-3 py-1.5 text-center text-xs ${rateStyle(rate)}`}>
+                          <td className={`border-l border-slate-100 px-3 py-1.5 text-center text-xs ${rate === null ? "text-slate-300" : "font-bold text-slate-700"}`}>
                             {rate !== null ? `${rate}%` : "–"}
                           </td>
                         </tr>
@@ -271,10 +271,10 @@ export default function AttendancePage() {
       )}
 
       <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400">
-        <Legend marker="✓" label="출석" className="bg-green-100 text-green-700" />
-        <Legend marker="×" label="결석" className="bg-rose-100 text-rose-700" />
-        <Legend marker={getAttendanceSheetMarker("excused")} label="사유 결석" className="bg-amber-100 text-amber-800" />
-        <Legend marker={getAttendanceSheetMarker("unknown")} label="미확인" className="bg-slate-100 text-slate-600" />
+        <Legend marker="✓" label="출석" />
+        <Legend marker="×" label="결석" />
+        <Legend marker={getAttendanceSheetMarker("excused")} label="사유 결석" />
+        <Legend marker={getAttendanceSheetMarker("unknown")} label="미확인" />
         <span>– 기록 없음</span>
       </div>
     </>
@@ -285,12 +285,12 @@ function StatusPicker({ onSelect, onClose }: { onSelect: (s: AttendanceStatus) =
   return (
     <>
       <div className="fixed inset-0 z-20" onClick={onClose} />
-      <div className="absolute left-1/2 top-full z-30 mt-1 -translate-x-1/2 flex gap-1 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg">
+      <div className="absolute left-1/2 top-full z-30 mt-1 -translate-x-1/2 flex gap-1 rounded-xl border border-slate-200 bg-white p-1.5">
         {attendanceStatusOptions.map((opt) => (
           <button
             key={opt.value}
             type="button"
-            className={`focus-ring flex min-h-9 items-center justify-center whitespace-nowrap rounded-full px-2 text-xs font-bold transition hover:ring-2 hover:ring-blue-300 ${statusStyle(opt.value)}`}
+            className="focus-ring flex min-h-9 items-center justify-center whitespace-nowrap rounded-full border border-slate-200 px-2 text-xs font-bold text-slate-700 hover:border-blue-300"
             aria-label={`${opt.label} 지정`}
             title={opt.label}
             onClick={() => onSelect(opt.value)}
@@ -303,10 +303,10 @@ function StatusPicker({ onSelect, onClose }: { onSelect: (s: AttendanceStatus) =
   );
 }
 
-function Legend({ marker, label, className }: { marker: string; label: string; className: string }) {
+function Legend({ marker, label }: { marker: string; label: string }) {
   return (
     <span className="flex items-center gap-1">
-      <span className={`inline-flex size-4 items-center justify-center rounded-full text-[9px] font-bold ${className}`}>{marker}</span>
+      <span className="inline-flex size-4 items-center justify-center font-bold text-slate-700">{marker}</span>
       {label}
     </span>
   );
@@ -316,22 +316,6 @@ function calcRate(m: { attendance: Record<string, string> }, weeks: string[]): n
   const recorded = weeks.filter((w) => m.attendance[w]);
   if (!recorded.length) return null;
   return Math.round(recorded.filter((w) => m.attendance[w] === "present").length / recorded.length * 100);
-}
-
-function rateStyle(rate: number | null): string {
-  if (rate === null) return "text-slate-300";
-  if (rate >= 80) return "font-bold text-green-600";
-  if (rate >= 50) return "font-bold text-amber-600";
-  return "font-bold text-rose-600";
-}
-
-function statusStyle(s: AttendanceStatus): string {
-  switch (s) {
-    case "present": return "bg-green-100 text-green-700";
-    case "absent": return "bg-rose-100 text-rose-700";
-    case "excused": return "bg-amber-100 text-amber-800";
-    default: return "bg-slate-100 text-slate-600";
-  }
 }
 
 function prevYM(ym: string): string {

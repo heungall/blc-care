@@ -44,7 +44,7 @@ export function AdminDashboardSkeleton() {
         </div>
         <div className="mt-4 space-y-3">
           {Array.from({ length: 5 }).map((_, index) => (
-            <div key={index} className="flex items-center justify-between rounded-xl bg-slate-50 p-4">
+            <div key={index} className="flex items-center justify-between border-t border-slate-200 py-4">
               <Skeleton className="h-5 w-28" />
               <Skeleton className="h-4 w-12" />
             </div>
@@ -74,7 +74,7 @@ export function MemberListSkeleton() {
           </Card>
         ))}
       </div>
-      <div className="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm md:block">
+      <div className="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white md:block">
         <div className="grid grid-cols-[2fr_1fr_1fr_1fr_1fr_80px] gap-4 border-b border-slate-200 bg-slate-50 px-4 py-3">
           {Array.from({ length: 6 }).map((_, index) => <Skeleton key={index} className="h-4 w-20" />)}
         </div>
@@ -168,7 +168,7 @@ function ListPanelSkeleton() {
       </div>
       <div className="mt-4 space-y-3">
         {Array.from({ length: 3 }).map((_, index) => (
-          <div key={index} className="rounded-xl bg-slate-50 p-4">
+          <div key={index} className="border-t border-slate-200 py-4">
             <div className="flex items-center justify-between gap-3">
               <div>
                 <Skeleton className="h-5 w-24" />

@@ -3,7 +3,7 @@
 import { AdminGuard } from "@/components/admin-guard";
 import { useAuth } from "@/components/auth-provider";
 import { PageHeader } from "@/components/page-header";
-import { Badge, Button, Card, EmptyState, ErrorState, LoadingState } from "@/components/ui";
+import { Badge, Button, Card, ErrorState, LoadingState } from "@/components/ui";
 import { useApiData } from "@/hooks/use-api-data";
 import { api } from "@/lib/api";
 
@@ -21,7 +21,7 @@ export default function AdminBackupPage() {
     </Card>
     {state.data && <Card className="mt-5">
       <h2 className="text-lg font-bold">최근 백업 이력</h2>
-      {state.data.length ? <div className="mt-4 space-y-3">{state.data.map((item) => <div key={item.backup_id} className="flex flex-col gap-2 rounded-xl bg-slate-50 p-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="font-semibold">{item.format} 백업</p><p className="mt-1 text-xs text-slate-500">{item.created_at} · {item.created_by}</p></div><Badge tone="success">완료</Badge></div>)}</div> : <div className="mt-4"><EmptyState>앱에서 생성된 백업 이력이 없습니다.</EmptyState></div>}
+      {state.data.length ? <div className="mt-4 divide-y divide-slate-200">{state.data.map((item) => <div key={item.backup_id} className="flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="font-semibold">{item.format} 백업</p><p className="mt-1 text-xs text-slate-500">{item.created_at} · {item.created_by}</p></div><Badge tone="success">완료</Badge></div>)}</div> : <p className="mt-4 text-sm text-slate-500">앱에서 생성된 백업 이력이 없습니다.</p>}
     </Card>}
   </AdminGuard>;
 }

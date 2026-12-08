@@ -31,7 +31,7 @@ export default async function LoginPage({
           허가된 Google 계정으로 로그인하면 등록 상태와 역할을 확인합니다.
         </p>
         {error && (
-          <p className="mt-5 rounded-xl bg-rose-50 p-4 text-sm font-semibold text-rose-800">
+          <p className="mt-5 rounded-xl bg-slate-50 p-4 text-sm font-semibold text-slate-800">
             {errorMessages[error] ?? errorMessages.server}
           </p>
         )}

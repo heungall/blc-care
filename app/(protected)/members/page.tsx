@@ -101,7 +101,7 @@ export default function MembersPage() {
             <div className="grid gap-4 md:hidden">
               {members.map((member) => <MemberCard key={member.member_id} member={member} />)}
             </div>
-            <div className="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm md:block">
+            <div className="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white md:block">
               <table className="w-full text-left text-sm">
                 <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
                   <tr>

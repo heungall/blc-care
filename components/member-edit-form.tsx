@@ -116,7 +116,7 @@ export function MemberEditForm({
         </div>
       </Card>
 
-      {error && <p className="rounded-xl bg-rose-50 p-3 text-sm font-semibold text-rose-700">{error}</p>}
+      {error && <p className="rounded-xl bg-slate-50 p-3 text-sm font-semibold text-slate-700">{error}</p>}
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         <Button type="button" variant="secondary" onClick={onCancel} disabled={saving}>취소</Button>
         <Button type="button" onClick={() => void save()} disabled={saving || !values.full_name.trim() || !values.display_name.trim()}>{saving ? "저장 중" : "정보 저장"}</Button>

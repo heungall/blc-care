@@ -57,19 +57,19 @@ export default function AdminDashboardPage() {
                   <div key={cell.cell_id}>
                     <button
                       type="button"
-                      className="focus-ring flex w-full items-center justify-between rounded-xl px-4 py-3 transition hover:bg-slate-50"
+                      className="focus-ring flex w-full items-center justify-between rounded-xl px-4 py-3 hover:bg-slate-50"
                       onClick={() => toggleCell(cell.cell_id)}
                     >
                       <span className="font-semibold">{cell.cell_name}</span>
                       <span className="text-sm text-slate-500">{cellMembers.length}명 {expanded ? "▲" : "▼"}</span>
                     </button>
                     {expanded && (
-                      <div className="mb-3 ml-4 mr-4 rounded-lg border border-slate-100 bg-slate-50/50 divide-y divide-slate-100">
+                      <div className="mb-3 mx-4 divide-y divide-slate-100 border-t border-slate-200">
                         {cellMembers.length ? cellMembers.map((member) => (
                           <Link
                             key={member.member_id}
                             href={`/members/${member.member_id}`}
-                            className="focus-ring flex items-center justify-between px-4 py-2.5 text-sm transition hover:bg-blue-50 first:rounded-t-lg last:rounded-b-lg"
+                            className="focus-ring flex items-center justify-between px-4 py-2.5 text-sm hover:bg-blue-50"
                           >
                             <span className="font-semibold text-slate-700">{member.display_name}</span>
                             <span className="text-xs text-slate-400">{member.last_attendance_date ? `최근 ${member.last_attendance_date}` : "출석 기록 없음"}</span>

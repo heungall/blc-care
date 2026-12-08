@@ -96,14 +96,14 @@ export default function AdminCellsPage() {
                 <Button type="button" variant="secondary" disabled={saving} onClick={() => void run(() => api.updateCell(user, cell), "셀 정보를 저장했습니다.")}>저장</Button>
               </div>
               <div className="mt-4 flex flex-wrap items-center gap-2">
-                <button type="button" onClick={() => toggleExpand(cell.cell_id)} className="focus-ring rounded-full transition hover:bg-slate-100">
+                <button type="button" onClick={() => toggleExpand(cell.cell_id)} className="focus-ring rounded-full hover:bg-slate-100">
                   <Badge tone="neutral">소속 {cellMembers.length}명 {expanded ? "▲" : "▼"}</Badge>
                 </button>
                 {assignedUsers.map((assignedUser) => <Badge key={assignedUser.user_id} tone="primary">{assignedUser.name}</Badge>)}
                 {!assignedUsers.length && <Badge tone="warning">담당자 없음</Badge>}
               </div>
               {expanded && (
-                <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50/50">
+                <div className="mt-4 border-t border-slate-200">
                   {cellMembers.length ? (
                     <div className="divide-y divide-slate-200">
                       {cellMembers.map((member) => (

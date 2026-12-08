@@ -248,9 +248,9 @@ export function ReportForm() {
           )}
         </>
       )}
-      <div className="sticky bottom-16 z-10 flex flex-col gap-2 rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur sm:flex-row sm:justify-end lg:bottom-4">
-        {message && <p className="mr-auto self-center text-sm font-semibold text-green-700">{message}</p>}
-        {saveError && <p className="mr-auto self-center text-sm font-semibold text-rose-700">{saveError}</p>}
+      <div className="sticky bottom-16 z-10 flex flex-col gap-2 rounded-2xl border border-slate-200 bg-white/95 p-3 backdrop-blur sm:flex-row sm:justify-end lg:bottom-4">
+        {message && <p className="mr-auto self-center text-sm font-semibold text-slate-700">{message}</p>}
+        {saveError && <p className="mr-auto self-center text-sm font-semibold text-slate-700">{saveError}</p>}
         <Button type="button" variant="secondary" onClick={() => void save("draft")} disabled={saving || !draftState.data}>임시저장</Button>
         {step === "attendance" ? (
           <Button type="button" onClick={() => setStep("details")} disabled={!draftState.data}>나눔 작성으로</Button>
