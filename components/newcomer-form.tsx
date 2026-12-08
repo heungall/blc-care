@@ -52,7 +52,7 @@ export function NewcomerForm() {
   return (
     <form className="space-y-5" onSubmit={submit}>
       <Card>
-        <h2 className="text-lg font-bold">기본 정보</h2>
+        <h2 className="text-lg font-semibold">기본 정보</h2>
         <p className="mt-1 text-sm text-slate-500">필수 항목은 이름과 휴대폰 번호입니다.</p>
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
           <Field label="이름" required error={errors.name?.message}>
@@ -70,7 +70,7 @@ export function NewcomerForm() {
       </Card>
 
       <Card>
-        <h2 className="text-lg font-bold">방문 및 안내 정보</h2>
+        <h2 className="text-lg font-semibold">방문 및 안내 정보</h2>
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
           <Field label="방문 경로">
             <Select {...register("visit_channel")}>
@@ -95,7 +95,7 @@ export function NewcomerForm() {
       </Card>
 
       <Card>
-        <h2 className="text-lg font-bold">개인정보 수집 및 이용 동의</h2>
+        <h2 className="text-lg font-semibold">개인정보 수집 및 이용 동의</h2>
         <p className="mt-3 text-sm leading-6 text-slate-600">
           입력하신 정보는 새신자 안내, 연락, 성도 등록 및 공동체 돌봄을 위해 사용되며 허가된 관리자만 접근할 수 있습니다.
         </p>

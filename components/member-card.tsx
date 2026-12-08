@@ -15,8 +15,8 @@ export function MemberCard({ member }: { member: MemberView }) {
               <h2 className="font-bold">{member.display_name}</h2>
               <MemberStatusBadge status={member.status} />
             </div>
-            <p className="mt-2 text-sm text-slate-500">{member.current_cell_name ?? "미지정 셀"} · 마지막 출석 {member.last_attendance_date ?? "기록 없음"}</p>
-            {member.unresolved_note_count > 0 && <div className="mt-3"><Badge tone="warning">미해결 메모 {member.unresolved_note_count}건</Badge></div>}
+            <p className="mt-2 text-xs text-slate-500">{member.current_cell_name ?? "미지정 셀"} · 마지막 출석 {member.last_attendance_date ?? "기록 없음"}</p>
+            {member.unresolved_note_count > 0 && <div className="mt-2"><Badge tone="warning">미해결 메모 {member.unresolved_note_count}건</Badge></div>}
           </div>
         </div>
       </Card>

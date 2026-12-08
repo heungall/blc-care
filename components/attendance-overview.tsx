@@ -35,7 +35,7 @@ export function AttendanceOverview({
     <Card variant="input">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h2 className="text-lg font-bold">출결 한눈에 입력</h2>
+          <h2 className="text-lg font-semibold">출결 한눈에 입력</h2>
           <p className="mt-1 text-sm text-slate-500">상태를 고른 뒤 명단에서 해당하는 사람들을 연속으로 선택합니다.</p>
         </div>
         <div className="flex flex-col gap-2 sm:flex-row">

@@ -15,12 +15,12 @@ export default function AdminBackupPage() {
     {state.loading && <LoadingState />}
     {state.error && <ErrorState onRetry={() => void state.reload()}>{state.error}</ErrorState>}
     <Card>
-      <h2 className="text-lg font-bold">새 백업 생성</h2>
+      <h2 className="text-lg font-semibold">새 백업 생성</h2>
       <p className="mt-2 text-sm text-slate-500">현재 앱 내 수동 백업 생성은 지원하지 않습니다. Supabase Dashboard의 백업 기능을 사용해주세요.</p>
       <div className="mt-5 grid gap-3 sm:grid-cols-2"><Button type="button" variant="secondary" disabled>CSV 내보내기 준비 중</Button><Button type="button" disabled>XLSX 내보내기 준비 중</Button></div>
     </Card>
     {state.data && <Card className="mt-5">
-      <h2 className="text-lg font-bold">최근 백업 이력</h2>
+      <h2 className="text-lg font-semibold">최근 백업 이력</h2>
       {state.data.length ? <div className="mt-4 divide-y divide-slate-200">{state.data.map((item) => <div key={item.backup_id} className="flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="font-semibold">{item.format} 백업</p><p className="mt-1 text-xs text-slate-500">{item.created_at} · {item.created_by}</p></div><Badge tone="success">완료</Badge></div>)}</div> : <p className="mt-4 text-sm text-slate-500">앱에서 생성된 백업 이력이 없습니다.</p>}
     </Card>}
   </AdminGuard>;

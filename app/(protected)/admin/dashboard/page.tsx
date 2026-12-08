@@ -47,9 +47,9 @@ export default function AdminDashboardPage() {
             <Metric label="신규 새신자" value={`${data.newcomers.filter((item) => item.status === "new").length}명`} href="/admin/newcomers" tone="primary" />
             <Metric label="제출 리포트" value={`${data.reports.filter((report) => report.status === "submitted").length}건`} href="/reports" tone="warning" />
           </div>
-          <Card className="mt-5">
-            <div className="flex items-center justify-between"><h2 className="text-lg font-bold">셀별 인원</h2><Badge tone="neutral">전체 {data.cells.length}개 셀</Badge></div>
-            <div className="mt-4 divide-y divide-slate-100">
+          <Card className="mt-8">
+            <div className="flex items-center justify-between"><h2 className="text-lg font-semibold">셀별 인원</h2><Badge tone="neutral">전체 {data.cells.length}개 셀</Badge></div>
+            <div className="mt-2 divide-y divide-slate-100">
               {sortCellsForDisplay(data.cells).map((cell) => {
                 const cellMembers = data.members.filter((member) => member.current_cell_id === cell.cell_id);
                 const expanded = expandedCells.has(cell.cell_id);
@@ -57,19 +57,19 @@ export default function AdminDashboardPage() {
                   <div key={cell.cell_id}>
                     <button
                       type="button"
-                      className="focus-ring flex w-full items-center justify-between rounded-xl px-4 py-3 hover:bg-slate-50"
+                      className="focus-ring flex w-full items-center justify-between rounded-xl px-4 py-2 hover:bg-slate-50"
                       onClick={() => toggleCell(cell.cell_id)}
                     >
                       <span className="font-semibold">{cell.cell_name}</span>
                       <span className="text-sm text-slate-500">{cellMembers.length}명 {expanded ? "▲" : "▼"}</span>
                     </button>
                     {expanded && (
-                      <div className="mb-3 mx-4 divide-y divide-slate-100 border-t border-slate-200">
+                      <div className="mb-2 mx-4 divide-y divide-slate-100 border-t border-slate-200">
                         {cellMembers.length ? cellMembers.map((member) => (
                           <Link
                             key={member.member_id}
                             href={`/members/${member.member_id}`}
-                            className="focus-ring flex items-center justify-between px-4 py-2.5 text-sm hover:bg-blue-50"
+                            className="focus-ring flex items-center justify-between px-4 py-2 text-sm hover:bg-blue-50"
                           >
                             <span className="font-semibold text-slate-700">{member.display_name}</span>
                             <span className="text-xs text-slate-400">{member.last_attendance_date ? `최근 ${member.last_attendance_date}` : "출석 기록 없음"}</span>
@@ -91,5 +91,5 @@ export default function AdminDashboardPage() {
 }
 
 function Metric({ label, value, href, tone = "neutral" }: { label: string; value: string; href: string; tone?: "neutral" | "primary" | "success" | "warning" }) {
-  return <Card variant="summary"><Badge tone={tone}>{label}</Badge><p className="mt-4 text-3xl font-bold">{value}</p><LinkButton href={href} variant="secondary" className="mt-5 w-full">상세 보기</LinkButton></Card>;
+  return <Card variant="summary"><Badge tone={tone}>{label}</Badge><p className="mt-2 text-2xl font-bold sm:text-3xl">{value}</p><LinkButton href={href} variant="secondary" className="mt-4 w-full">상세 보기</LinkButton></Card>;
 }

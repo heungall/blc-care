@@ -46,7 +46,7 @@ export function MemberContentBulkInput({
     <Card variant="input">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-lg font-bold">{contentLabel} 일괄 입력</h2>
+          <h2 className="text-lg font-semibold">{contentLabel} 일괄 입력</h2>
           <p className="mt-1 text-sm text-slate-500">
             선택된 셀 인원 안에서만 로컬 규칙으로 이름을 찾습니다.
           </p>

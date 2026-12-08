@@ -50,7 +50,7 @@ export default function MembersPage() {
   return (
     <>
       <PageHeader title="성도 목록" description={leaderMode ? "셀리더 모드에서는 배정된 셀 성도만 표시합니다." : "목록에서는 돌봄에 필요한 최소 정보만 표시합니다."} />
-      <div className="mb-5 grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 md:grid-cols-2 xl:grid-cols-[1fr_220px_170px_170px]">
+      <div className="mb-8 grid gap-2 rounded-2xl border border-slate-200 bg-white p-4 md:grid-cols-2 xl:grid-cols-[1fr_220px_170px_170px]">
         <Input
           value={query}
           onChange={(event) => {
@@ -105,19 +105,19 @@ export default function MembersPage() {
               <table className="w-full text-left text-sm">
                 <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
                   <tr>
-                    <th className="px-4 py-3">이름</th>
-                    <th className="px-4 py-3">셀</th>
-                    <th className="px-4 py-3">상태</th>
-                    <th className="px-4 py-3">마지막 출석</th>
-                    <th className="px-4 py-3">특이사항</th>
-                    <th className="px-4 py-3 text-right">관리</th>
+                    <th className="px-4 py-2">이름</th>
+                    <th className="px-4 py-2">셀</th>
+                    <th className="px-4 py-2">상태</th>
+                    <th className="px-4 py-2">마지막 출석</th>
+                    <th className="px-4 py-2">특이사항</th>
+                    <th className="px-4 py-2 text-right">관리</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {members.map((member) => (
                     <tr key={member.member_id} className="hover:bg-slate-50">
-                      <td className="px-4 py-3">
-                        <div className="flex items-center gap-3">
+                      <td className="px-4 py-2">
+                        <div className="flex items-center gap-2">
                           <MemberAvatar name={member.display_name} />
                           <div className="min-w-0">
                             <div className="font-semibold text-slate-900">{member.display_name}</div>
@@ -125,12 +125,12 @@ export default function MembersPage() {
                           </div>
                         </div>
                       </td>
-                      <td className="px-4 py-3 text-slate-600">{member.current_cell_name ?? "미지정 셀"}</td>
-                      <td className="px-4 py-3"><MemberStatusBadge status={member.status} /></td>
-                      <td className="px-4 py-3 text-slate-600">{member.last_attendance_date ?? "기록 없음"}</td>
-                      <td className="px-4 py-3 text-slate-600">{member.unresolved_note_count ? `${member.unresolved_note_count}건` : "없음"}</td>
-                      <td className="px-4 py-3 text-right">
-                        <Link href={`/members/${member.member_id}`} className="focus-ring rounded-lg px-3 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-50">
+                      <td className="px-4 py-2 text-slate-600">{member.current_cell_name ?? "미지정 셀"}</td>
+                      <td className="px-4 py-2"><MemberStatusBadge status={member.status} /></td>
+                      <td className="px-4 py-2 text-slate-600">{member.last_attendance_date ?? "기록 없음"}</td>
+                      <td className="px-4 py-2 text-slate-600">{member.unresolved_note_count ? `${member.unresolved_note_count}건` : "없음"}</td>
+                      <td className="px-4 py-2 text-right">
+                        <Link href={`/members/${member.member_id}`} className="focus-ring rounded-lg px-2 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-50">
                           보기
                         </Link>
                       </td>
@@ -139,7 +139,7 @@ export default function MembersPage() {
                 </tbody>
               </table>
             </div>
-            <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-600 sm:flex-row sm:items-center sm:justify-between">
+            <div className="mt-8 flex flex-col gap-2 rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-600 sm:flex-row sm:items-center sm:justify-between">
               <p>총 {total}명 · {page} / {totalPages}페이지</p>
               <div className="flex gap-2">
                 <Button type="button" variant="secondary" disabled={page <= 1} onClick={() => setPage((value) => Math.max(1, value - 1))}>

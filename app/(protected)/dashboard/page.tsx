@@ -56,7 +56,7 @@ export default function DashboardPage() {
         <div className="space-y-5">
           <Card>
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-bold">이번 주 셀별 상태</h2>
+              <h2 className="text-lg font-semibold">이번 주 셀별 상태</h2>
               <LinkButton href="/reports/new" variant="secondary">작성하기</LinkButton>
             </div>
             {reportWorkItems.length ? (
@@ -73,7 +73,7 @@ export default function DashboardPage() {
 
           <Card>
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-bold">최근 리포트</h2>
+              <h2 className="text-lg font-semibold">최근 리포트</h2>
               <LinkButton href="/reports" variant="secondary">전체 보기</LinkButton>
             </div>
             {reports.length ? (
@@ -99,7 +99,7 @@ export default function DashboardPage() {
               {unresolvedMembers.length > 0 && (
                 <Card variant="sensitive">
                   <div className="flex items-center justify-between">
-                    <h2 className="text-base font-bold">미해결 특이사항</h2>
+                    <h2 className="text-lg font-semibold">미해결 특이사항</h2>
                     <Badge tone="warning">{unresolved}건</Badge>
                   </div>
                   <div className="mt-4 divide-y divide-slate-100">
@@ -118,7 +118,7 @@ export default function DashboardPage() {
               {longAbsenceItems.length > 0 && (
                 <Card>
                   <div className="flex items-center justify-between">
-                    <h2 className="text-base font-bold">장기결석</h2>
+                    <h2 className="text-lg font-semibold">장기결석</h2>
                     <Badge>{longAbsenceItems.length}명</Badge>
                   </div>
                   <div className="mt-4 divide-y divide-slate-100">
@@ -150,7 +150,7 @@ function MetricTile({ label, value, sub }: { label: string; value: string; sub: 
   return (
     <div className="rounded-xl border border-slate-200 bg-white px-4 py-3">
       <p className="text-xs font-semibold text-slate-400">{label}</p>
-      <p className="mt-1 text-2xl font-bold">{value}</p>
+      <p className="mt-1 text-2xl font-bold sm:text-3xl">{value}</p>
       <p className="mt-0.5 text-xs text-slate-500">{sub}</p>
     </div>
   );

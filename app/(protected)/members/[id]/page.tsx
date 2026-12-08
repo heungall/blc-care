@@ -72,7 +72,7 @@ export default function MemberDetailPage() {
           )}
         </>
       ) : (
-        <div className="space-y-5">
+        <div className="space-y-8">
           <Card variant="sensitive">
             <div className="flex items-center gap-4">
               <MemberAvatar name={member.display_name} size="lg" />
@@ -82,11 +82,11 @@ export default function MemberDetailPage() {
                   <MemberStatusBadge status={member.status} />
                   <Badge tone="primary">{member.current_cell_name ?? "미지정 셀"}</Badge>
                 </div>
-                {member.full_name !== member.display_name && <p className="mt-1 text-sm text-slate-500">{member.full_name}</p>}
+                {member.full_name !== member.display_name && <p className="mt-2 text-sm text-slate-500">{member.full_name}</p>}
               </div>
             </div>
 
-            <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <SummaryItem label="연락처">
                 <span>{member.phone || "입력 없음"}</span>
                 {member.phone && (
@@ -106,9 +106,9 @@ export default function MemberDetailPage() {
               <SummaryItem label="신앙 상태">{faithSummary || "입력 없음"}</SummaryItem>
             </div>
 
-            <details className="mt-5 border-t border-slate-200">
-              <summary className="focus-ring cursor-pointer py-3 text-sm font-semibold text-slate-700">전체 정보 보기</summary>
-              <dl className="grid gap-x-6 gap-y-4 border-t border-slate-200 py-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
+            <details className="mt-8 border-t border-slate-200">
+              <summary className="focus-ring cursor-pointer py-2 text-sm font-semibold text-slate-700">전체 정보 보기</summary>
+              <dl className="grid gap-x-4 gap-y-4 border-t border-slate-200 py-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
                 <Info label="본명" value={member.full_name} />
                 <Info label="표시 이름" value={member.display_name} />
                 <Info label="별칭" value={member.name_aliases.join(", ")} />
@@ -126,26 +126,26 @@ export default function MemberDetailPage() {
             </details>
           </Card>
 
-          <div className="grid gap-5 lg:grid-cols-2">
+          <div className="grid gap-8 lg:grid-cols-2">
             <Card variant="sensitive" padding="compact">
-              <h2 className="text-base font-bold">최근 돌봄 기록</h2>
-              <div className="mt-4 divide-y divide-slate-100">
+              <h2 className="text-lg font-semibold">최근 돌봄 기록</h2>
+              <div className="mt-2 divide-y divide-slate-100">
                 {history.records.length ? history.records.slice(0, 12).map((record) => {
                   const hasContent = record.sharing_summary || record.prayer_request || record.absence_reason;
                   return (
-                    <div key={record.record_id} className="py-3 first:pt-0 last:pb-0">
+                    <div key={record.record_id} className="py-2 first:pt-0 last:pb-0">
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
                           <AttendanceStatusBadge status={record.attendance_status} />
-                          <span className="text-xs font-semibold text-slate-500">{record.week_start_date} 주차</span>
+                          <span className="text-xs font-medium text-slate-500">{record.week_start_date} 주차</span>
                         </div>
-                        {record.report_date && <span className="text-[11px] text-slate-400">모임일 {record.report_date}</span>}
+                        {record.report_date && <span className="text-xs text-slate-400">모임일 {record.report_date}</span>}
                       </div>
                       {hasContent && (
-                        <div className="mt-2 space-y-1 pl-1">
-                          {record.sharing_summary && <p className="text-sm text-slate-600"><span className="mr-1 text-xs font-semibold text-slate-400">나눔</span>{record.sharing_summary}</p>}
-                          {record.prayer_request && <p className="text-sm text-slate-600"><span className="mr-1 text-xs font-semibold text-slate-400">기도</span>{record.prayer_request}</p>}
-                          {record.absence_reason && <p className="text-sm text-slate-600"><span className="mr-1 text-xs font-semibold text-slate-400">사유</span>{record.absence_reason}</p>}
+                        <div className="mt-2 space-y-2 pl-2">
+                          {record.sharing_summary && <p className="text-base text-slate-600"><span className="mr-2 text-xs font-semibold text-slate-400">나눔</span>{record.sharing_summary}</p>}
+                          {record.prayer_request && <p className="text-base text-slate-600"><span className="mr-2 text-xs font-semibold text-slate-400">기도</span>{record.prayer_request}</p>}
+                          {record.absence_reason && <p className="text-base text-slate-600"><span className="mr-2 text-xs font-semibold text-slate-400">사유</span>{record.absence_reason}</p>}
                         </div>
                       )}
                     </div>
@@ -154,16 +154,16 @@ export default function MemberDetailPage() {
               </div>
             </Card>
             <Card variant="sensitive" padding="compact">
-              <h2 className="text-base font-bold">특이사항</h2>
-              <div className="mt-4 divide-y divide-slate-100">
+              <h2 className="text-lg font-semibold">특이사항</h2>
+              <div className="mt-2 divide-y divide-slate-100">
                 {history.notes.length ? history.notes.map((note) => (
-                  <div key={note.note_id} className="py-3 first:pt-0 last:pb-0">
+                  <div key={note.note_id} className="py-2 first:pt-0 last:pb-0">
                     <div className="flex items-center justify-between gap-2">
                       <Badge tone={note.resolved ? "success" : "warning"}>{note.resolved ? "해결" : "확인 필요"}</Badge>
                       <span className="text-xs text-slate-400">{note.recorded_date}</span>
                     </div>
-                    <p className="mt-2 text-sm text-slate-600">{note.note}</p>
-                    {note.resolved && note.resolved_date && <p className="mt-1 text-xs text-slate-400">해결일 {note.resolved_date}</p>}
+                    <p className="mt-2 text-base text-slate-600">{note.note}</p>
+                    {note.resolved && note.resolved_date && <p className="mt-2 text-xs text-slate-400">해결일 {note.resolved_date}</p>}
                   </div>
                 )) : <p className="py-4 text-sm text-slate-400">표시할 특이사항이 없습니다.</p>}
               </div>
@@ -176,11 +176,11 @@ export default function MemberDetailPage() {
 }
 
 function SummaryItem({ label, children }: { label: string; children: React.ReactNode }) {
-  return <div className="border-t border-slate-200 py-3"><p className="text-xs font-semibold text-slate-500">{label}</p><div className="mt-1 flex min-h-9 items-center justify-between gap-3 text-sm font-semibold text-slate-800">{children}</div></div>;
+  return <div className="border-t border-slate-200 py-2"><p className="text-xs font-medium text-slate-500">{label}</p><div className="mt-2 flex min-h-9 items-center justify-between gap-2 text-sm font-semibold text-slate-800">{children}</div></div>;
 }
 
 function Info({ label, value, className = "" }: { label: string; value?: string | number; className?: string }) {
-  return <div className={className}><dt className="text-xs font-semibold text-slate-500">{label}</dt><dd className="mt-1 whitespace-pre-wrap font-medium text-slate-800">{value || "입력 없음"}</dd></div>;
+  return <div className={className}><dt className="text-xs font-medium text-slate-500">{label}</dt><dd className="mt-2 whitespace-pre-wrap font-medium text-slate-800">{value || "입력 없음"}</dd></div>;
 }
 
 function PhoneIcon() {

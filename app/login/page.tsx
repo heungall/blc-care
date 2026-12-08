@@ -26,7 +26,7 @@ export default async function LoginPage({
     <main className="mx-auto flex min-h-screen max-w-xl items-center px-4 py-10">
       <Card className="w-full p-7 text-center sm:p-10">
         <Badge tone="primary">Google OAuth</Badge>
-        <h1 className="mt-4 text-3xl font-bold">BLC Care 로그인</h1>
+        <h1 className="mt-4 text-2xl font-bold sm:text-3xl">BLC Care 로그인</h1>
         <p className="mt-3 text-sm leading-6 text-slate-500">
           허가된 Google 계정으로 로그인하면 등록 상태와 역할을 확인합니다.
         </p>

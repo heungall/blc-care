@@ -87,30 +87,30 @@ export default function ReportDetailPage() {
         )}
       />
       <Card variant={editing ? "input" : "sensitive"}>
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2"><ReportStatusBadge status={report.status} /><Badge tone={editing ? "primary" : "neutral"}>{editing ? "수정 중" : editable ? "수정 가능" : "읽기 전용"}</Badge></div>
           <p className="text-xs text-slate-400">마지막 수정 {report.updated_at}</p>
         </div>
         {!editable && <p className="mt-4 border-t border-slate-200 pt-4 text-sm text-slate-800">수정 가능 기간이 지났거나 잠긴 리포트입니다.</p>}
         {editing ? (
-          <label className="mt-5 block text-sm font-semibold">전체 나눔 요약<Textarea className="mt-2 min-h-24" value={summary} onChange={(event) => setSummary(event.target.value)} /></label>
+          <label className="mt-4 block text-sm font-semibold">전체 나눔 요약<Textarea className="mt-2 min-h-24" value={summary} onChange={(event) => setSummary(event.target.value)} /></label>
         ) : (
-          <div className="mt-5">
-            <h2 className="text-sm font-semibold text-slate-500">전체 나눔 요약</h2>
-            <p className={`mt-2 whitespace-pre-wrap text-sm ${report.overall_summary ? "text-slate-700" : "text-slate-400"}`}>
+          <div className="mt-4">
+            <h2 className="text-lg font-semibold text-slate-500">전체 나눔 요약</h2>
+            <p className={`mt-2 whitespace-pre-wrap text-base ${report.overall_summary ? "text-slate-700" : "text-slate-400"}`}>
               {report.overall_summary || "작성된 전체 나눔 요약이 없습니다."}
             </p>
           </div>
         )}
       </Card>
-      <section className="mt-5">
-        <h2 className="text-lg font-bold">인원별 기록</h2>
-        <div className="mt-4 space-y-4">
+      <section className="mt-8">
+        <h2 className="text-lg font-semibold">인원별 기록</h2>
+        <div className="mt-2 space-y-4">
           {records.length ? records.map((record) => {
             const hasDetails = Boolean(record.absence_reason || record.sharing_summary || record.prayer_request || record.support_suggestion);
             return (
               <Card key={record.record_id || record.member_id} variant={editing ? "input" : "sensitive"} padding={editing ? "default" : "compact"}>
-                <div className="flex items-center justify-between gap-3"><h3 className="font-bold">{record.member_display_name}</h3><AttendanceStatusBadge status={record.attendance_status} /></div>
+                <div className="flex items-center justify-between gap-2"><h3 className="font-bold">{record.member_display_name}</h3><AttendanceStatusBadge status={record.attendance_status} /></div>
                 {editing ? (
                   <>
                     <label className="mt-4 block text-sm font-semibold">출석 상태<Select className="mt-2" value={record.attendance_status} onChange={(event) => updateRecord(record.member_id, { attendance_status: event.target.value as AttendanceStatus })}>{attendanceStatusOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</Select></label>
@@ -119,7 +119,7 @@ export default function ReportDetailPage() {
                     <label className="mt-4 block text-sm font-semibold">지원 제안<Textarea className="mt-2 min-h-20" value={record.support_suggestion ?? ""} onChange={(event) => updateRecord(record.member_id, { support_suggestion: event.target.value })} /></label>
                   </>
                 ) : hasDetails && (
-                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                  <div className="mt-4 grid gap-4 sm:grid-cols-2">
                     {record.absence_reason && <RecordSummary label="결석 사유" value={record.absence_reason} />}
                     {record.sharing_summary && <RecordSummary label="개인 나눔 요약" value={record.sharing_summary} />}
                     {record.prayer_request && <RecordSummary label="기도제목" value={record.prayer_request} />}
@@ -131,17 +131,17 @@ export default function ReportDetailPage() {
           }) : <EmptyState>기록된 인원이 없습니다.</EmptyState>}
         </div>
       </section>
-      {message && !editing && <p className="mt-5 rounded-xl bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700">{message}</p>}
-      {editing && <div className="sticky bottom-16 mt-5 flex flex-col gap-2 rounded-2xl border border-slate-200 bg-white/95 p-3 sm:flex-row sm:justify-end lg:bottom-4">{saveError && <p className="mr-auto self-center text-sm font-semibold text-slate-700">{saveError}</p>}<Button type="button" variant="secondary" onClick={cancelEditing} disabled={saving}>취소</Button><Button type="button" onClick={() => void save()} disabled={saving}>{saving ? "저장 중" : "변경 내용 저장"}</Button></div>}
+      {message && !editing && <p className="mt-4 rounded-xl bg-slate-50 px-4 py-2 text-sm font-semibold text-slate-700">{message}</p>}
+      {editing && <div className="sticky bottom-16 mt-8 flex flex-col gap-2 rounded-2xl border border-slate-200 bg-white/95 p-4 sm:flex-row sm:justify-end lg:bottom-4">{saveError && <p className="mr-auto self-center text-sm font-semibold text-slate-700">{saveError}</p>}<Button type="button" variant="secondary" onClick={cancelEditing} disabled={saving}>취소</Button><Button type="button" onClick={() => void save()} disabled={saving}>{saving ? "저장 중" : "변경 내용 저장"}</Button></div>}
     </>
   );
 }
 
 function RecordSummary({ label, value }: { label: string; value: string }) {
   return (
-    <div className="border-t border-slate-200 pt-3">
+    <div className="border-t border-slate-200 pt-2">
       <p className="text-xs font-semibold text-slate-500">{label}</p>
-      <p className="mt-1 whitespace-pre-wrap text-sm text-slate-700">{value}</p>
+      <p className="mt-2 whitespace-pre-wrap text-base text-slate-700">{value}</p>
     </div>
   );
 }

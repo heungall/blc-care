@@ -64,11 +64,11 @@ export function MemberEditForm({
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-8">
       <Card variant="input">
-        <h2 className="text-lg font-bold">기본 정보 수정</h2>
-        <p className="mt-1 text-sm text-slate-500">돌봄에 필요한 범위에서만 정확한 정보를 입력해주세요.</p>
-        <div className="mt-5 grid gap-4 sm:grid-cols-2">
+        <h2 className="text-lg font-semibold">기본 정보 수정</h2>
+        <p className="mt-2 text-sm text-slate-500">돌봄에 필요한 범위에서만 정확한 정보를 입력해주세요.</p>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <Field label="이름" required><Input value={values.full_name} onChange={(event) => update("full_name", event.target.value)} /></Field>
           <Field label="표시 이름" required><Input value={values.display_name} onChange={(event) => update("display_name", event.target.value)} /></Field>
           <Field label="이름 별칭"><Input value={values.name_aliases.join(", ")} onChange={(event) => update("name_aliases", event.target.value.split(",").map((item) => item.trim()).filter(Boolean))} placeholder="쉼표로 구분" /></Field>
@@ -100,8 +100,8 @@ export function MemberEditForm({
       </Card>
 
       <Card variant="input">
-        <h2 className="text-lg font-bold">소속 및 상태</h2>
-        {!isAdmin && <p className="mt-1 text-sm text-slate-500">소속 셀과 상태 변경은 Admin만 할 수 있습니다.</p>}
+        <h2 className="text-lg font-semibold">소속 및 상태</h2>
+        {!isAdmin && <p className="mt-2 text-sm text-slate-500">소속 셀과 상태 변경은 Admin만 할 수 있습니다.</p>}
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <Field label="현재 셀">
             <Select value={values.current_cell_id ?? ""} disabled={!isAdmin} onChange={(event) => update("current_cell_id", event.target.value)}>
@@ -116,7 +116,7 @@ export function MemberEditForm({
         </div>
       </Card>
 
-      {error && <p className="rounded-xl bg-slate-50 p-3 text-sm font-semibold text-slate-700">{error}</p>}
+      {error && <p className="rounded-xl bg-slate-50 p-4 text-sm font-semibold text-slate-700">{error}</p>}
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         <Button type="button" variant="secondary" onClick={onCancel} disabled={saving}>취소</Button>
         <Button type="button" onClick={() => void save()} disabled={saving || !values.full_name.trim() || !values.display_name.trim()}>{saving ? "저장 중" : "정보 저장"}</Button>

@@ -5,7 +5,7 @@ export default function HomePage() {
     <main className="flex min-h-screen items-center justify-center px-4 py-12">
       <Card className="w-full max-w-xl p-7 text-center sm:p-10">
         <div className="mx-auto mb-5 flex size-14 items-center justify-center rounded-2xl bg-blue-100 text-xl font-bold text-blue-700">BLC</div>
-        <h1 className="text-3xl font-bold tracking-tight">BLC Care</h1>
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">BLC Care</h1>
         <p className="mx-auto mt-4 max-w-md text-sm leading-6 text-slate-500">
           공동체의 출결과 돌봄 기록을 차분하게 이어가는 관리 도구입니다.
         </p>
