@@ -2,26 +2,27 @@ import {config} from './config.js';
 import {fetchVerse} from './api.js';
 import {generateWallpapers} from './wallpaper.js';
 const $=id=>document.getElementById(id);
-let current=null,busy=false,saving=false,urls=[];
+let current=null,busy=false,saving=false,urls=[],redrawRequestId=null;
 $('demo-note').hidden=config.mode!=='demo';
 function state(name){for(const id of ['intro','loading','result','error'])$(id).hidden=id!==name;}
-async function draw(){
+async function draw(redraw=false){
  if(busy||saving)return;
  if(!$('name-form').reportValidity())return;
  busy=true;state('loading');$('status').textContent='말씀을 준비하고 있어요.';
  for(const id of ['draw','redraw','retry'])$(id).disabled=true;
  try{
-  current=await fetchVerse($('participant-name').value);$('verse').textContent=current.verse;$('reference').textContent=current.reference;
+  current=await fetchVerse($('participant-name').value,redraw,redraw ? (redrawRequestId ||= crypto.randomUUID()) : null);redrawRequestId=null;$('verse').textContent=current.verse;$('reference').textContent=current.reference;
   $('redraw').hidden=!config.allowRedraw;
-  $('recipient').textContent=`${current.name || $('participant-name').value.trim()} 님의 말씀${current.reused?' · 처음 받은 말씀이에요':''}`;state('result');
+  $('recipient').textContent=`${current.name || $('participant-name').value.trim()} 님의 말씀${current.reused?' · 기존에 받은 말씀이에요':''}`;state('result');
   $('status').textContent='말씀이 도착했어요. '+current.verse+' '+current.reference;
   $('status').classList.add('sr-only');
- }catch(error){state('error');$('error-text').textContent=error.message;$('status').textContent=error.message;$('status').classList.add('sr-only');}
+ }catch(error){if(redraw && current){state('result');announce(error.message);}else{state('error');$('error-text').textContent=error.message;$('status').textContent=error.message;$('status').classList.add('sr-only');}}
  finally{busy=false;for(const id of ['draw','redraw','retry'])$(id).disabled=false;}
 }
 $('name-form').addEventListener('submit',event=>{event.preventDefault();draw();});
-for(const id of ['redraw','retry'])$(id).addEventListener('click',draw);
-for(const id of ['change-name','error-back'])$(id).addEventListener('click',()=>{if(busy||saving)return;state('intro');$('status').textContent='';$('participant-name').value='';$('participant-name').focus();});
+$('redraw').addEventListener('click',()=>draw(true));
+$('retry').addEventListener('click',()=>draw(false));
+for(const id of ['change-name','error-back'])$(id).addEventListener('click',()=>{if(busy||saving)return;state('intro');current=null;redrawRequestId=null;$('status').textContent='';$('participant-name').value='';$('participant-name').focus();});
 function announce(text){$('status').classList.remove('sr-only');$('status').textContent=text;}
 $('copy').addEventListener('click',async()=>{
  try{await navigator.clipboard.writeText(`${current.verse}\n\n${current.reference}`);announce('말씀 전문을 복사했어요.');}

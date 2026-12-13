@@ -10,12 +10,33 @@ export async function GET(request: Request) {
   const year = validYear(new URL(request.url).searchParams.get("year"));
   if (!year) return Response.json({ error: "연도를 확인해 주세요." }, { status: 400 });
   const db = createSupabaseAdminClient();
-  const [verses, draws] = await Promise.all([
-    db.from("pocha_verses").select("id,reference,verse").eq("year", year),
-    db.from("pocha_draws").select("name,created_at,pocha_verses(reference,verse)").eq("year", year).order("created_at", { ascending: false }).limit(5000),
-  ]);
-  if (verses.error || draws.error) return Response.json({ error: "내역을 불러오지 못했습니다." }, { status: 500 });
-  return Response.json({ verses: verses.data, draws: draws.data }, { headers: { "Cache-Control": "no-store" } });
+  const verses: { id: string; reference: string; verse: string }[] = [];
+  const draws: { id: string; verse_id: string; name: string; created_at: string; member_id: string | null }[] = [];
+  const pageSize = 1000;
+  for (let offset = 0;; offset += pageSize) {
+    const result = await db.from("pocha_verses").select("id,reference,verse").eq("year", year).order("id").range(offset, offset + pageSize - 1);
+    if (result.error) return Response.json({ error: "말씀을 불러오지 못했습니다." }, { status: 500 });
+    verses.push(...(result.data ?? []));
+    if ((result.data?.length ?? 0) < pageSize) break;
+  }
+  for (let offset = 0;; offset += pageSize) {
+    const result = await db.from("pocha_draws").select("id,verse_id,name,created_at,member_id").eq("year", year).order("id").range(offset, offset + pageSize - 1);
+    if (result.error) return Response.json({ error: "배정 내역을 불러오지 못했습니다." }, { status: 500 });
+    draws.push(...(result.data ?? []));
+    if ((result.data?.length ?? 0) < pageSize) break;
+  }
+  const unresolvedNames = new Set(draws.filter(draw => !draw.member_id).map(draw => draw.name));
+  const candidates: { member_id: string; full_name: string; display_name: string; birth_date: string | null; cells: { cell_name: string } | null }[] = [];
+  if (unresolvedNames.size) {
+    for (let offset = 0;; offset += pageSize) {
+      const result = await db.from("members").select("member_id,full_name,display_name,birth_date,cells:current_cell_id(cell_name)").order("member_id").range(offset, offset + pageSize - 1);
+      if (result.error) return Response.json({ error: "성도 후보를 불러오지 못했습니다." }, { status: 500 });
+      const page = (result.data ?? []) as unknown as typeof candidates;
+      candidates.push(...page.filter(member => unresolvedNames.has(member.full_name.trim())));
+      if (page.length < pageSize) break;
+    }
+  }
+  return Response.json({ verses, draws, candidates }, { headers: { "Cache-Control": "no-store" } });
 }
 export async function POST(request: Request) {
   if (!await authorized()) return Response.json({ error: "관리자 권한이 필요합니다." }, { status: 403 });
@@ -32,4 +53,20 @@ export async function POST(request: Request) {
     if (error) throw new Error("저장하지 못했습니다. 데이터베이스 설정을 확인해 주세요.");
     return Response.json({ count: unique.length });
   } catch (error) { return Response.json({ error: error instanceof Error ? error.message : "파일을 읽지 못했습니다." }, { status: 400 }); }
+}
+
+export async function PATCH(request: Request) {
+  if (!await authorized()) return Response.json({ error: "관리자 권한이 필요합니다." }, { status: 403 });
+  try {
+    const { drawId, memberId } = await request.json();
+    const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (typeof drawId !== "string" || !uuid.test(drawId) || typeof memberId !== "string" || !uuid.test(memberId)) return Response.json({ error: "성도를 선택해 주세요." }, { status: 400 });
+    const db = createSupabaseAdminClient();
+    const { data: draw, error: drawError } = await db.from("pocha_draws").select("id,name,member_id").eq("id", drawId).single();
+    const { data: member, error: memberError } = await db.from("members").select("member_id,full_name").eq("member_id", memberId).single();
+    if (drawError || memberError || !draw || !member || draw.name !== member.full_name.trim()) return Response.json({ error: "같은 이름의 성도를 확인해 주세요." }, { status: 400 });
+    const { data, error } = await db.from("pocha_draws").update({ member_id: memberId }).eq("id", drawId).is("member_id", null).select("id").maybeSingle();
+    if (error || !data) return Response.json({ error: "이미 연결된 배정이 있거나 연결할 수 없습니다. 목록을 새로고침해 주세요." }, { status: 409 });
+    return Response.json({ ok: true });
+  } catch { return Response.json({ error: "성도를 연결하지 못했습니다." }, { status: 500 }); }
 }

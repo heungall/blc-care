@@ -283,7 +283,10 @@ async function getMemberDetail(admin: any, cellIds: string[] | null, memberId: s
     admin.from("weekly_member_records").select("*").eq("member_id", memberId).order("week_start_date", { ascending: false }),
     admin.from("member_notes").select("*").eq("member_id", memberId).order("recorded_date", { ascending: false }),
   ]);
-  return success({ member: { ...member, current_cell_name: member.cells?.cell_name, cells: undefined }, history: { records: records ?? [], notes: notes ?? [] } });
+  const { data: draws, error: drawError } = await admin.from("pocha_draws").select("year,pocha_verses(reference,verse)").eq("member_id", memberId).order("year", { ascending: false });
+  if (drawError) throw drawError;
+  const yearlyVerses = (draws ?? []).filter((draw: any) => draw.pocha_verses).map((draw: any) => ({ year: draw.year, ...draw.pocha_verses }));
+  return success({ member: { ...member, current_cell_name: member.cells?.cell_name, cells: undefined }, history: { records: records ?? [], notes: notes ?? [] }, yearly_verses: yearlyVerses });
 }
 
 async function updateMember(admin: any, user: AppUser, cellIds: string[] | null, isAdmin: boolean, data: Record<string, unknown>) {

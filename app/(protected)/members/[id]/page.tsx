@@ -93,6 +93,7 @@ export default function MemberDetailPage() {
         </>
       ) : (
         <div className="space-y-8">
+          {!!state.data.yearly_verses?.length && <Card variant="sensitive" padding="compact"><h2 className="text-lg font-semibold">연도별 말씀</h2><div className="mt-2 divide-y divide-divider">{state.data.yearly_verses.map(item => <section key={item.year} className="py-3 first:pt-0 last:pb-0"><h3 className="font-semibold">{item.year}년 말씀</h3><p className="mt-2 whitespace-pre-wrap break-words">{item.verse}</p><p className="mt-2 text-sm font-semibold text-muted">{item.reference}</p></section>)}</div></Card>}
           <Card variant="sensitive">
             <dl className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-4 gap-y-2 sm:grid-cols-2 sm:items-start sm:gap-4 lg:grid-cols-3">
               <SummaryItem label="연락처">

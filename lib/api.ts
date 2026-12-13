@@ -66,6 +66,7 @@ export type ReportListItem = WeeklyCellReport & {
 };
 
 export type MemberDetail = {
+  yearly_verses?: { year: number; reference: string; verse: string }[];
   member: Member & { current_cell_name?: string };
   history: {
     records: WeeklyMemberRecord[];
