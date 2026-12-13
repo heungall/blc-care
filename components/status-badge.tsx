@@ -1,3 +1,4 @@
+import React from "react";
 import { Badge } from "@/components/ui";
 import { memberStatusLabels } from "@/lib/member-display";
 import type {
@@ -21,7 +22,7 @@ export function MemberStatusBadge({ status }: { status: MemberStatus }) {
 export function ReportStatusBadge({ status }: { status: ReportStatus }) {
   const config = {
     draft: ["작성 중", "warning", "!"],
-    submitted: ["제출 완료", "success", "✓"],
+    submitted: ["제출 완료", "primary", "✓"],
     locked: ["잠김", "neutral", null],
   } as const;
   const [label, tone, marker] = config[status];

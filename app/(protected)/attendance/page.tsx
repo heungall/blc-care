@@ -233,9 +233,7 @@ export default function AttendancePage() {
                                     aria-label={`${m.display_name}, ${w}, ${s ? getAttendanceStatusLabel(s) : "기록 없음"}`}
                                   >
                                     {s ? (
-                                      <span className="text-muted">
-                                        {getAttendanceSheetMarker(s)}
-                                      </span>
+                                      <AttendanceMarker status={s} />
                                     ) : (
                                       <span className="text-muted">–</span>
                                     )}
@@ -243,7 +241,7 @@ export default function AttendancePage() {
                                 ) : (
                                   s ? (
                                     <span className="inline-flex size-6 items-center justify-center text-xs font-medium text-muted" title={getAttendanceStatusLabel(s)}>
-                                      <span aria-hidden="true">{getAttendanceSheetMarker(s)}</span>
+                                      <AttendanceMarker status={s} />
                                       <span className="sr-only">{getAttendanceStatusLabel(s)}</span>
                                     </span>
                                   ) : (
@@ -275,7 +273,7 @@ export default function AttendancePage() {
       )}
 
       <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted">
-        <Legend marker="✓" label="출석" />
+        <Legend marker="✓" label="출석" present />
         <Legend marker="×" label="결석" />
         <Legend marker={getAttendanceSheetMarker("excused")} label="사유 결석" />
         <Legend marker={getAttendanceSheetMarker("unknown")} label="미확인" />
@@ -311,10 +309,14 @@ function StatusPicker({ label, onSelect, onClose }: { label: string; onSelect: (
   );
 }
 
-function Legend({ marker, label }: { marker: string; label: string }) {
+function AttendanceMarker({ status }: { status: AttendanceStatus }) {
+  return <span aria-hidden="true" className={`inline-flex size-5 items-center justify-center rounded-full text-xs font-bold ${status === "present" ? "border border-accent text-accent" : "text-muted"}`}>{getAttendanceSheetMarker(status)}</span>;
+}
+
+function Legend({ marker, label, present = false }: { marker: string; label: string; present?: boolean }) {
   return (
     <span className="flex items-center gap-2">
-      <span className="inline-flex size-4 items-center justify-center font-bold text-muted">{marker}</span>
+      {present ? <AttendanceMarker status="present" /> : <span className="inline-flex size-5 items-center justify-center font-bold text-muted">{marker}</span>}
       {label}
     </span>
   );
