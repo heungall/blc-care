@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({ user: vi.fn(), from: vi.fn(), rpc: vi.fn() }));
 vi.mock("@/lib/supabase/auth", () => ({ getCurrentAppUser: mocks.user }));
 vi.mock("@/lib/supabase/server", () => ({ createSupabaseAdminClient: () => ({ from: mocks.from, rpc: mocks.rpc }) }));
-import { GET, PATCH, DELETE } from "./route";
+import { GET, PATCH, DELETE, PUT } from "./route";
 
 describe("말씀 관리 조회", () => {
   beforeEach(() => { mocks.user.mockReset(); mocks.from.mockReset(); mocks.rpc.mockReset(); });
@@ -58,5 +58,41 @@ describe("말씀 배정 취소", () => {
     mocks.user.mockResolvedValue({ roles: ["admin"] });
     expect((await DELETE(request({ year: 2026, drawId }))).status).toBe(400);
     expect(mocks.rpc).not.toHaveBeenCalled();
+  });
+});
+
+describe("말씀 수정", () => {
+  const verseId = "5a89bbd2-b400-49ff-af65-630de84076bc";
+  const request = (body: object) => new Request("http://localhost/api/pocha/admin", { method: "PUT", body: JSON.stringify(body) });
+  const valid = { year: 2027, verseId, reference: " 시편 1:1 ", verse: " 수정한 말씀 " };
+  beforeEach(() => { mocks.user.mockReset(); mocks.from.mockReset(); });
+  it("관리자가 아니면 수정할 수 없다", async () => {
+    mocks.user.mockResolvedValue({ roles: ["cell_leader"] });
+    expect((await PUT(request(valid))).status).toBe(403);
+    expect(mocks.from).not.toHaveBeenCalled();
+  });
+  it("장절과 본문을 같은 연도의 말씀 행에 수정한다", async () => {
+    mocks.user.mockResolvedValue({ roles: ["admin"] });
+    const maybeSingle = vi.fn().mockResolvedValue({ data: { id: verseId }, error: null });
+    const select = vi.fn().mockReturnValue({ maybeSingle });
+    const eqYear = vi.fn().mockReturnValue({ select });
+    const eqId = vi.fn().mockReturnValue({ eq: eqYear });
+    const update = vi.fn().mockReturnValue({ eq: eqId });
+    mocks.from.mockReturnValue({ update });
+    expect((await PUT(request(valid))).status).toBe(200);
+    expect(update).toHaveBeenCalledWith({ reference: "시편 1:1", verse: "수정한 말씀" });
+    expect(eqId).toHaveBeenCalledWith("id", verseId);
+    expect(eqYear).toHaveBeenCalledWith("year", 2027);
+    expect(mocks.from).toHaveBeenCalledWith("pocha_verses");
+  });
+  it("빈 본문을 거부한다", async () => {
+    mocks.user.mockResolvedValue({ roles: ["admin"] });
+    expect((await PUT(request({ ...valid, verse: " " }))).status).toBe(400);
+    expect(mocks.from).not.toHaveBeenCalled();
+  });
+  it("같은 연도의 중복 본문을 거부한다", async () => {
+    mocks.user.mockResolvedValue({ roles: ["admin"] });
+    mocks.from.mockReturnValue({ update: () => ({ eq: () => ({ eq: () => ({ select: () => ({ maybeSingle: async () => ({ data: null, error: { code: "23505" } }) }) }) }) }) });
+    expect((await PUT(request(valid))).status).toBe(409);
   });
 });

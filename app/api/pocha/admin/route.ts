@@ -83,3 +83,22 @@ export async function DELETE(request: Request) {
     return Response.json({ ok: true });
   } catch { return Response.json({ error: "배정을 취소하지 못했습니다." }, { status: 500 }); }
 }
+
+export async function PUT(request: Request) {
+  if (!await authorized()) return Response.json({ error: "관리자 권한이 필요합니다." }, { status: 403 });
+  try {
+    const { verseId, year, reference, verse } = await request.json();
+    const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (typeof verseId !== "string" || !uuid.test(verseId) || !Number.isInteger(year) || year < 2027 || year > 2099 ||
+        typeof reference !== "string" || !reference.trim() || Array.from(reference.trim()).length > 500 ||
+        typeof verse !== "string" || !verse.trim() || Array.from(verse.trim()).length > 10000) {
+      return Response.json({ error: "장절과 말씀 본문을 확인해 주세요." }, { status: 400 });
+    }
+    const { data, error } = await createSupabaseAdminClient().from("pocha_verses")
+      .update({ reference: reference.trim(), verse: verse.trim() }).eq("id", verseId).eq("year", year).select("id").maybeSingle();
+    if (error?.code === "23505") return Response.json({ error: "같은 연도에 이미 등록된 말씀 본문입니다." }, { status: 409 });
+    if (error) return Response.json({ error: "말씀을 수정하지 못했습니다." }, { status: 500 });
+    if (!data) return Response.json({ error: "말씀을 찾을 수 없습니다. 목록을 새로고침해 주세요." }, { status: 404 });
+    return Response.json({ ok: true });
+  } catch { return Response.json({ error: "말씀을 수정하지 못했습니다." }, { status: 500 }); }
+}
