@@ -23,11 +23,11 @@ export function Card({
   padding?: CardPadding;
 }) {
   const variants: Record<CardVariant, string> = {
-    default: "border-divider bg-surface",
-    summary: "border-divider bg-surface",
-    list: "border-divider bg-surface",
-    input: "border-divider bg-surface",
-    sensitive: "border-divider bg-canvas/70",
+    default: "border-divider bg-surface shadow-sm",
+    summary: "border-warm-border bg-surface shadow-sm",
+    list: "border-divider bg-surface shadow-sm",
+    input: "border-warm-border bg-surface shadow-sm",
+    sensitive: "border-warm-border bg-warm",
   };
   const paddings: Record<CardPadding, string> = {
     none: "",
@@ -70,7 +70,7 @@ export function Button({
   variant = "primary",
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" | "ghost" }) {
-  return <button className={`focus-ring min-h-11 rounded-xl px-4 py-2 text-sm font-semibold ${buttonVariants[variant]} ${className}`} {...props} />;
+  return <button className={`focus-ring min-h-11 rounded-xl px-4 py-2 text-sm font-semibold transition-colors ${buttonVariants[variant]} ${className}`} {...props} />;
 }
 
 export function LinkButton({
@@ -84,7 +84,7 @@ export function LinkButton({
   variant?: "primary" | "secondary";
   className?: string;
 }) {
-  return <Link href={href} className={`focus-ring inline-flex min-h-11 items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold ${buttonVariants[variant]} ${className}`}>{children}</Link>;
+  return <Link href={href} className={`focus-ring inline-flex min-h-11 items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold transition-colors ${buttonVariants[variant]} ${className}`}>{children}</Link>;
 }
 
 export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
@@ -103,7 +103,7 @@ export function Textarea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) {
 }
 
 export function EmptyState({ children }: { children: ReactNode }) {
-  return <div className="rounded-2xl border border-dashed border-divider bg-surface px-4 py-8 text-center text-sm text-muted">{children}</div>;
+  return <div className="rounded-2xl border border-dashed border-warm-border bg-warm px-4 py-8 text-center text-sm text-muted">{children}</div>;
 }
 
 export function LoadingState({ children = "정보를 불러오는 중입니다." }: { children?: ReactNode }) {

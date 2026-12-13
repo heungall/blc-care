@@ -74,7 +74,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[240px_1fr]">
-      <aside className="hidden border-r border-divider bg-surface p-4 lg:flex lg:flex-col">
+      <aside className="hidden border-r border-warm-border bg-surface p-4 lg:flex lg:flex-col">
         <Link href="/" className="text-xl font-bold text-accent">BLC Care</Link>
         <p className="mt-2 text-xs text-muted">차분한 돌봄 기록</p>
         <nav className="mt-8 space-y-2">
@@ -92,7 +92,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="min-w-0">
-        <header className="sticky top-0 z-20 flex items-center justify-between border-b border-divider bg-surface/95 px-4 py-2 backdrop-blur lg:px-8">
+        <header className="sticky top-0 z-20 flex items-center justify-between border-b border-warm-border bg-surface/95 px-4 py-2 backdrop-blur lg:px-8">
           <Link href="/dashboard" className="font-bold text-accent lg:hidden">BLC Care</Link>
           <div className="hidden text-sm text-muted lg:block">
             {user.name} <Badge tone={leaderMode ? "primary" : "neutral"}>{leaderMode ? "셀리더 모드" : "Admin 모드"}</Badge>
@@ -122,7 +122,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </main>
       </div>
 
-      <nav aria-label="주요 메뉴" className={`fixed inset-x-0 bottom-0 z-30 grid border-t border-divider bg-surface px-2 py-2 lg:hidden ${isAdmin ? "grid-cols-5" : "grid-cols-4"}`}>
+      <nav aria-label="주요 메뉴" className={`fixed inset-x-0 bottom-0 z-30 grid border-t border-warm-border bg-surface px-2 py-2 lg:hidden ${isAdmin ? "grid-cols-5" : "grid-cols-4"}`}>
         {[...baseItems, ...(isAdmin ? [adminItems[0]] : [])].map((item) => (
           <Link
             key={item.href}

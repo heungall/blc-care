@@ -33,10 +33,10 @@ describe("Card", () => {
   it("applies visual role and density classes", () => {
     const markup = renderToStaticMarkup(<Card variant="sensitive" padding="compact">민감 정보</Card>);
 
-    expect(markup).toContain("bg-canvas/70");
+    expect(markup).toContain("bg-warm");
     expect(markup).toContain("p-4");
     expect(markup).toContain("민감 정보");
-    expect(markup).toContain("border-divider");
+    expect(markup).toContain("border-warm-border");
     expect(markup).not.toContain("shadow-");
   });
 });

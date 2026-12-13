@@ -25,7 +25,7 @@ function layout(ctx,data,size){
 const total=rows=>rows.reduce((sum,row)=>sum+row.height,0);
 export function planWallpaper(ctx,data){
  for(const template of [{name:'wallpaper',top:740,height:320},{name:'wallpaper-long',top:570,height:530}]){
-  for(let size=30;size>=22;size--){
+  for(let size=42;size>=22;size--){
    const rows=layout(ctx,data,size);
    if(total(rows)<=template.height) return {template, pages:[rows],size};
   }

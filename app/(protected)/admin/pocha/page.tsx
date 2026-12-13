@@ -50,6 +50,17 @@ export default function PochaAdmin() {
     } catch { setMessage("성도를 연결하지 못했습니다."); }
     finally { setBusy(false); }
   }
+  async function cancelDraw(draw: Draw, reference: string) {
+    if (!window.confirm(`${draw.name}님에게 배정된 ${reference} 말씀을 취소할까요? 취소하면 성도 연결도 함께 삭제되고 다시 말씀을 뽑을 수 있습니다.`)) return;
+    setBusy(true);
+    try {
+      const response = await fetch("/api/pocha/admin", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ drawId: draw.id, year }) });
+      const data = await response.json();
+      setMessage(response.ok ? "배정을 취소했습니다. 다시 말씀을 뽑을 수 있습니다." : data.error);
+      if (response.ok) await load();
+    } catch { setMessage("배정을 취소하지 못했습니다."); }
+    finally { setBusy(false); }
+  }
   async function upload(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
@@ -64,32 +75,49 @@ export default function PochaAdmin() {
     } catch { setMessage("등록하지 못했습니다. 다시 시도해 주세요."); }
     finally { setBusy(false); }
   }
-  return <main className="space-y-6 p-4">
-    <h1 className="text-2xl font-bold">말씀 뽑기 관리</h1>
-    <label>연도 <input className="ml-2 rounded border p-2" type="number" disabled={busy} min="2027" max="2099" value={year} onChange={e => setYear(Number(e.target.value))}/></label>
-    <p>참여 주소 <a className="underline" href={`/pick/${year}`}>{`/pick/${year}`}</a></p>
-    <form onSubmit={upload} className="space-y-3">
-      <p>엑셀 첫 번째 시트의 A열에 인덱스, B열에 말씀(장절), C열에 말씀 구절(본문)을 입력해 주세요. 기존 말씀은 유지됩니다.</p>
-      <input required name="file" type="file" accept=".xlsx"/>
-      <button disabled={busy} className="rounded bg-blue-800 px-4 py-2 text-white">말씀 등록</button>
-    </form>
-    <p role="status">{message}</p>
-    <section aria-labelledby="verse-list-title" className="space-y-4">
-      <h2 id="verse-list-title" className="text-xl font-bold">등록된 말씀</h2>
-      {loading ? <p>목록을 불러오는 중입니다.</p> : <>
-        <p>등록 {verses.length}개 · 배정 {draws.length}개 · 미배정 {verses.length - draws.length}개</p>
-        <div className="flex flex-wrap gap-2" role="group" aria-label="배정 상태 필터">
-          {([ ["all", "전체"], ["assigned", "배정됨"], ["available", "미배정"] ] as const).map(([value, label]) => <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)} className={`rounded border px-3 py-2 ${filter === value ? "border-blue-800 bg-blue-800 text-white" : "border-slate-300 bg-white text-slate-900"}`}>{label}</button>)}
+  return <main className="mx-auto max-w-5xl space-y-6 pb-10">
+    <header className="space-y-2">
+      <p className="text-sm font-semibold text-accent">말씀 뽑기</p>
+      <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">한 해의 말씀을 준비해요</h1>
+      <p className="text-sm leading-relaxed text-muted">말씀을 등록하고, 누구에게 배정되었는지 살펴보세요.</p>
+    </header>
+
+    <section className="rounded-2xl border border-warm-border bg-warm p-4 sm:p-6" aria-label="말씀 등록">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <label className="flex flex-col gap-2 text-sm font-semibold text-ink">연도
+          <input className="focus-ring min-h-11 w-28 rounded-xl border border-divider bg-surface px-3 text-base" type="number" disabled={busy} min="2027" max="2099" value={year} onChange={e => setYear(Number(e.target.value))}/>
+        </label>
+        <p className="text-sm text-muted">참여 주소 <a className="focus-ring ml-1 rounded font-semibold text-accent underline underline-offset-4" href={`/pick/${year}`}>{`/pick/${year}`}</a></p>
+      </div>
+      <form onSubmit={upload} className="mt-5 border-t border-warm-border pt-5">
+        <h2 className="text-base font-semibold text-ink">엑셀로 말씀 등록</h2>
+        <p className="mt-1 text-sm leading-relaxed text-muted">첫 번째 시트에 A열 인덱스, B열 장절, C열 말씀 본문을 넣어주세요. 기존 말씀은 유지됩니다.</p>
+        <div className="mt-4 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
+          <input className="focus-ring max-w-full text-sm text-muted file:mr-3 file:rounded-lg file:border-0 file:bg-surface file:px-3 file:py-2 file:font-semibold file:text-ink" required name="file" type="file" accept=".xlsx"/>
+          <button disabled={busy} className="focus-ring min-h-11 rounded-xl bg-accent px-5 py-2 text-sm font-semibold text-surface hover:bg-accent/90 disabled:opacity-50">{busy ? "처리 중" : "말씀 등록"}</button>
         </div>
-        {visible.length === 0 ? <p>{verses.length ? "해당하는 말씀이 없습니다." : "등록된 말씀이 없습니다."}</p> : <div className="overflow-x-auto" role="region" aria-label="말씀 배정 목록" tabIndex={0}>
+      </form>
+      <p role="status" className="mt-3 text-sm text-ink empty:hidden">{message}</p>
+    </section>
+
+    <section aria-labelledby="verse-list-title" className="space-y-4">
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <div><h2 id="verse-list-title" className="text-xl font-bold text-ink">등록된 말씀</h2><p className="mt-1 text-sm text-muted">파란 줄은 배정이 완료된 말씀이에요.</p></div>
+        {!loading && <p className="text-sm font-medium text-muted">등록 {verses.length} · 배정 {draws.length} · 미배정 {verses.length - draws.length}</p>}
+      </div>
+      {loading ? <p className="py-6 text-sm text-muted">목록을 불러오는 중입니다.</p> : <>
+        <div className="flex flex-wrap gap-2" role="group" aria-label="배정 상태 필터">
+          {([ ["all", "전체"], ["assigned", "배정됨"], ["available", "미배정"] ] as const).map(([value, label]) => <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)} className={`focus-ring min-h-10 rounded-full border px-4 py-2 text-sm font-semibold ${filter === value ? "border-accent bg-accent text-surface" : "border-divider bg-surface text-muted hover:border-accent hover:text-accent"}`}>{label}</button>)}
+        </div>
+        {visible.length === 0 ? <p className="rounded-2xl bg-warm px-4 py-8 text-center text-sm text-muted">{verses.length ? "해당하는 말씀이 없어요." : "아직 등록된 말씀이 없어요."}</p> : <div className="focus-ring overflow-x-auto rounded-2xl border border-divider bg-surface" role="region" aria-label="말씀 배정 목록" tabIndex={0}>
           <table className="w-full min-w-[440px] border-collapse text-left text-sm">
-            <thead><tr className="bg-slate-100"><th scope="col" className="border border-slate-300 px-3 py-2">말씀</th><th scope="col" className="border border-slate-300 px-3 py-2">배정</th><th scope="col" className="border border-slate-300 px-3 py-2">성도 연결</th></tr></thead>
+            <thead><tr className="bg-warm text-muted"><th scope="col" className="px-4 py-3 font-semibold">말씀</th><th scope="col" className="px-4 py-3 font-semibold">배정</th><th scope="col" className="px-4 py-3 font-semibold">성도 연결</th></tr></thead>
             <tbody>{visible.map(verse => {
               const draw = drawByVerse.get(verse.id);
-              return <tr className={draw ? "bg-blue-100 text-blue-950" : "bg-white text-slate-900"} key={verse.id}>
-                <th scope="row" className="border border-slate-300 px-3 py-2 font-semibold">{verse.reference}</th>
-                <td className="border border-slate-300 px-3 py-2">{draw ? `${draw.name} 배정` : "미배정"}</td>
-                <td className="border border-slate-300 px-3 py-2">{!draw ? "—" : draw.member_id ? "연결됨" : <label className="block"><span className="sr-only">{verse.reference} 성도 선택</span><select className="w-full max-w-64 rounded border border-slate-400 bg-white p-2 text-slate-900" defaultValue="" disabled={busy} onChange={event => void linkMember(draw.id, event.target.value)}><option value="">{candidates.some(member => member.full_name.trim() === draw.name) ? "성도 선택" : "일치하는 성도 없음"}</option>{candidates.filter(member => member.full_name.trim() === draw.name).map(member => <option key={member.member_id} value={member.member_id}>{member.display_name} · {member.cells?.cell_name ?? "미지정 셀"} · {member.birth_date ?? "생년월일 없음"}</option>)}</select></label>}</td>
+              return <tr className={`border-t border-divider ${draw ? "bg-accent/10 text-ink" : "bg-surface text-ink"}`} key={verse.id}>
+                <th scope="row" className="px-4 py-3 font-semibold">{verse.reference}</th>
+                <td className="px-4 py-3">{draw ? <div className="flex flex-wrap items-center gap-2"><span>{draw.name} 배정</span><button type="button" disabled={busy} onClick={() => void cancelDraw(draw, verse.reference)} aria-label={`${draw.name} ${verse.reference} 배정 취소`} className="focus-ring min-h-11 rounded-lg border border-divider bg-surface px-3 text-xs font-semibold text-muted hover:border-accent hover:text-accent disabled:opacity-50">배정 취소</button></div> : <span className="text-muted">미배정</span>}</td>
+                <td className="px-4 py-3">{!draw ? <span className="text-muted">—</span> : draw.member_id ? "연결됨" : <label className="block"><span className="sr-only">{verse.reference} 성도 선택</span><select className="focus-ring min-h-11 w-full max-w-64 rounded-xl border border-divider bg-surface p-2 text-ink" defaultValue="" disabled={busy} onChange={event => void linkMember(draw.id, event.target.value)}><option value="">{candidates.some(member => member.full_name.trim() === draw.name) ? "성도 선택" : "일치하는 성도 없음"}</option>{candidates.filter(member => member.full_name.trim() === draw.name).map(member => <option key={member.member_id} value={member.member_id}>{member.display_name} · {member.cells?.cell_name ?? "미지정 셀"} · {member.birth_date ?? "생년월일 없음"}</option>)}</select></label>}</td>
               </tr>;
             })}</tbody>
           </table>

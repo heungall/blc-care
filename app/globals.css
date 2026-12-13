@@ -4,11 +4,22 @@
 @theme {
   --color-*: initial;
   --color-surface: #ffffff;
-  --color-canvas: #f8fafc;
-  --color-divider: #e2e8f0;
+  --color-canvas: #faf8f4;
+  --color-divider: #e8e3dc;
   --color-muted: #475569;
   --color-ink: #0f172a;
   --color-accent: #1d4ed8;
+  --color-warm: #faf7f1;
+  --color-warm-border: #e8e0d4;
+  --color-attend: #e3f4e9;
+  --color-attend-border: #76b98b;
+  --color-attend-ink: #164c2a;
+  --color-absent: #fde9e7;
+  --color-absent-border: #dd918a;
+  --color-absent-ink: #76251e;
+  --color-excused: #fff1d2;
+  --color-excused-border: #d2a44e;
+  --color-excused-ink: #69450b;
   --font-sans: "Pretendard Variable", sans-serif;
   --text-xs: 0.8125rem;
   --text-3xl: 1.75rem;

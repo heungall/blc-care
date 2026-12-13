@@ -23,3 +23,7 @@ svg.ticket{display:block;box-sizing:border-box;width:96px;height:96px;padding:0;
  .content,.content:has(#result:not([hidden])){padding:8px 0}
  .table-wrap{height:clamp(55px,15svh,130px);margin-top:0}
 }
+
+/* Keep long verses readable while giving shorter verses more presence. */
+#verse[data-length="medium"]{font-size:clamp(18px,2.1vw,25px)}
+#verse[data-length="long"]{font-size:clamp(16px,1.8vw,21px);line-height:1.5}

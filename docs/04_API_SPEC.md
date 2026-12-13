@@ -581,6 +581,6 @@ Next.js의 `GAS_PROXY_SECRET`과 Apps Script Script Property의 `API_PROXY_SECRE
 
 ## 말씀 뽑기
 
-`POST /api/pocha/draw`는 연도와 이름을 받아 기존 배정 또는 새 배정을 반환한다. `redraw`가 참이면 UUID v4 `requestId`로 미배정된 다른 말씀을 배정하며 동일 요청의 재시도는 배정을 반복하지 않는다. 사용할 다른 말씀이 없으면 기존 배정을 유지하고 409를 반환한다. `GET /api/pocha/admin?year=연도`와 `POST /api/pocha/admin`은 활성 관리자만 이용한다. 조회는 등록 말씀과 말씀 ID별 배정 이름·시간을 반환한다. 등록은 xlsx 첫 시트 A열 인덱스, B열 말씀(장절), C열 말씀 구절(본문)을 사용한다. 인덱스는 저장하지 않으며 기존 말씀을 유지한다.
+`POST /api/pocha/draw`는 연도와 이름을 받아 기존 배정 또는 새 배정을 반환한다. `redraw`가 참인 기존 요청은 403으로 거부한다. `DELETE /api/pocha/admin`은 관리자만 연도와 배정 ID를 전달해 배정을 취소할 수 있으며 이미 취소되었거나 해당 연도의 배정이 없으면 409를 반환한다. `GET /api/pocha/admin?year=연도`와 `POST /api/pocha/admin`은 활성 관리자만 이용한다. 조회는 등록 말씀과 말씀 ID별 배정 이름·시간을 반환한다. 등록은 xlsx 첫 시트 A열 인덱스, B열 말씀(장절), C열 말씀 구절(본문)을 사용한다. 인덱스는 저장하지 않으며 기존 말씀을 유지한다.
 
 관리자 말씀 목록은 연결되지 않은 배정의 동일 본명 성도 후보를 반환하며 `PATCH /api/pocha/admin`은 활성 관리자만 해당 후보를 배정에 연결한다. 성도 상세 API는 성도 접근 권한을 확인한 뒤 연결된 연도별 말씀을 반환한다.

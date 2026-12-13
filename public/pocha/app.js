@@ -2,27 +2,27 @@ import {config} from './config.js';
 import {fetchVerse} from './api.js';
 import {generateWallpapers} from './wallpaper.js';
 const $=id=>document.getElementById(id);
-let current=null,busy=false,saving=false,urls=[],redrawRequestId=null;
+let current=null,busy=false,saving=false,urls=[];
 $('demo-note').hidden=config.mode!=='demo';
 function state(name){for(const id of ['intro','loading','result','error'])$(id).hidden=id!==name;}
-async function draw(redraw=false){
+async function draw(){
  if(busy||saving)return;
  if(!$('name-form').reportValidity())return;
  busy=true;state('loading');$('status').textContent='말씀을 준비하고 있어요.';
- for(const id of ['draw','redraw','retry'])$(id).disabled=true;
+ for(const id of ['draw','retry'])$(id).disabled=true;
  try{
-  current=await fetchVerse($('participant-name').value,redraw,redraw ? (redrawRequestId ||= crypto.randomUUID()) : null);redrawRequestId=null;$('verse').textContent=current.verse;$('reference').textContent=current.reference;
-  $('redraw').hidden=!config.allowRedraw;
+  current=await fetchVerse($('participant-name').value);$('verse').textContent=current.verse;
+  const length=Array.from(current.verse).length;$('verse').dataset.length=length>180?'long':length>90?'medium':'short';
+  $('reference').textContent=current.reference;
   $('recipient').textContent=`${current.name || $('participant-name').value.trim()} 님의 말씀${current.reused?' · 기존에 받은 말씀이에요':''}`;state('result');
   $('status').textContent='말씀이 도착했어요. '+current.verse+' '+current.reference;
   $('status').classList.add('sr-only');
- }catch(error){if(redraw && current){state('result');announce(error.message);}else{state('error');$('error-text').textContent=error.message;$('status').textContent=error.message;$('status').classList.add('sr-only');}}
- finally{busy=false;for(const id of ['draw','redraw','retry'])$(id).disabled=false;}
+ }catch(error){state('error');$('error-text').textContent=error.message;$('status').textContent=error.message;$('status').classList.add('sr-only');}
+ finally{busy=false;for(const id of ['draw','retry'])$(id).disabled=false;}
 }
 $('name-form').addEventListener('submit',event=>{event.preventDefault();draw();});
-$('redraw').addEventListener('click',()=>draw(true));
-$('retry').addEventListener('click',()=>draw(false));
-for(const id of ['change-name','error-back'])$(id).addEventListener('click',()=>{if(busy||saving)return;state('intro');current=null;redrawRequestId=null;$('status').textContent='';$('participant-name').value='';$('participant-name').focus();});
+$('retry').addEventListener('click',()=>draw());
+for(const id of ['change-name','error-back'])$(id).addEventListener('click',()=>{if(busy||saving)return;state('intro');current=null;$('status').textContent='';$('participant-name').value='';$('participant-name').focus();});
 function announce(text){$('status').classList.remove('sr-only');$('status').textContent=text;}
 $('copy').addEventListener('click',async()=>{
  try{await navigator.clipboard.writeText(`${current.verse}\n\n${current.reference}`);announce('말씀 전문을 복사했어요.');}
@@ -30,7 +30,7 @@ $('copy').addEventListener('click',async()=>{
 });
 $('save').addEventListener('click',async()=>{
  if(!current||saving)return;
- saving=true;$('save').disabled=true;$('redraw').disabled=true;announce('저장할 이미지를 만들고 있어요.');
+ saving=true;$('save').disabled=true;announce('저장할 이미지를 만들고 있어요.');
  try{
   const {images}=await generateWallpapers(current);
   for(const url of urls)URL.revokeObjectURL(url);urls=[];$('previews').replaceChildren();
@@ -52,6 +52,6 @@ $('save').addEventListener('click',async()=>{
   });
   $('save-dialog').showModal();announce('저장할 이미지가 준비됐어요.');
  }catch{announce('이미지를 만들지 못했어요. 다시 시도하거나 말씀 전문을 복사해 주세요.');}
- finally{saving=false;$('save').disabled=false;$('redraw').disabled=false;}
+ finally{saving=false;$('save').disabled=false;}
 });
 $('close-dialog').addEventListener('click',()=>$('save-dialog').close());

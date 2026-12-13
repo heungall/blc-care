@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ user: vi.fn(), from: vi.fn() }));
+const mocks = vi.hoisted(() => ({ user: vi.fn(), from: vi.fn(), rpc: vi.fn() }));
 vi.mock("@/lib/supabase/auth", () => ({ getCurrentAppUser: mocks.user }));
-vi.mock("@/lib/supabase/server", () => ({ createSupabaseAdminClient: () => ({ from: mocks.from }) }));
-import { GET, PATCH } from "./route";
+vi.mock("@/lib/supabase/server", () => ({ createSupabaseAdminClient: () => ({ from: mocks.from, rpc: mocks.rpc }) }));
+import { GET, PATCH, DELETE } from "./route";
 
 describe("말씀 관리 조회", () => {
-  beforeEach(() => { mocks.user.mockReset(); mocks.from.mockReset(); });
+  beforeEach(() => { mocks.user.mockReset(); mocks.from.mockReset(); mocks.rpc.mockReset(); });
   it("관리자가 아니면 목록을 반환하지 않는다", async () => {
     mocks.user.mockResolvedValue({ roles: ["cell_leader"] });
     const response = await GET(new Request("http://localhost/api/pocha/admin?year=2027"));
@@ -31,5 +31,32 @@ describe("말씀 관리 조회", () => {
     expect(data.verses).toHaveLength(1001);
     expect(data.draws).toHaveLength(1001);
     expect(calls).toEqual(["pocha_verses:0", "pocha_verses:1000", "pocha_draws:0", "pocha_draws:1000"]);
+  });
+});
+
+describe("말씀 배정 취소", () => {
+  const drawId = "5a89bbd2-b400-49ff-af65-630de84076bc";
+  const request = (body: object) => new Request("http://localhost/api/pocha/admin", { method: "DELETE", body: JSON.stringify(body) });
+  beforeEach(() => { mocks.user.mockReset(); mocks.rpc.mockReset(); });
+  it("관리자가 아니면 취소할 수 없다", async () => {
+    mocks.user.mockResolvedValue({ roles: ["cell_leader"] });
+    expect((await DELETE(request({ year: 2027, drawId }))).status).toBe(403);
+    expect(mocks.rpc).not.toHaveBeenCalled();
+  });
+  it("관리자가 선택한 연도의 배정을 취소한다", async () => {
+    mocks.user.mockResolvedValue({ roles: ["admin"] });
+    mocks.rpc.mockResolvedValue({ data: true, error: null });
+    expect((await DELETE(request({ year: 2027, drawId }))).status).toBe(200);
+    expect(mocks.rpc).toHaveBeenCalledWith("pocha_cancel_draw", { p_year: 2027, p_draw_id: drawId });
+  });
+  it("이미 취소된 배정은 충돌로 알린다", async () => {
+    mocks.user.mockResolvedValue({ roles: ["admin"] });
+    mocks.rpc.mockResolvedValue({ data: false, error: null });
+    expect((await DELETE(request({ year: 2027, drawId }))).status).toBe(409);
+  });
+  it("잘못된 배정 정보는 거부한다", async () => {
+    mocks.user.mockResolvedValue({ roles: ["admin"] });
+    expect((await DELETE(request({ year: 2026, drawId }))).status).toBe(400);
+    expect(mocks.rpc).not.toHaveBeenCalled();
   });
 });

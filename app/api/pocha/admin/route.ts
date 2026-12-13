@@ -70,3 +70,16 @@ export async function PATCH(request: Request) {
     return Response.json({ ok: true });
   } catch { return Response.json({ error: "성도를 연결하지 못했습니다." }, { status: 500 }); }
 }
+
+export async function DELETE(request: Request) {
+  if (!await authorized()) return Response.json({ error: "관리자 권한이 필요합니다." }, { status: 403 });
+  try {
+    const { drawId, year } = await request.json();
+    const validId = typeof drawId === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(drawId);
+    if (!validId || !Number.isInteger(year) || year < 2027 || year > 2099) return Response.json({ error: "배정 정보를 확인해 주세요." }, { status: 400 });
+    const { data, error } = await createSupabaseAdminClient().rpc("pocha_cancel_draw", { p_year: year, p_draw_id: drawId });
+    if (error) return Response.json({ error: "배정을 취소하지 못했습니다." }, { status: 500 });
+    if (!data) return Response.json({ error: "이미 취소되었거나 배정을 찾을 수 없습니다. 목록을 새로고침해 주세요." }, { status: 409 });
+    return Response.json({ ok: true });
+  } catch { return Response.json({ error: "배정을 취소하지 못했습니다." }, { status: 500 }); }
+}
