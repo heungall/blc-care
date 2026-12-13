@@ -25,6 +25,7 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-hook-form": "^7.78.0",
+    "read-excel-file": "^9.3.26",
     "zod": "^4.4.3"
   },
   "devDependencies": {

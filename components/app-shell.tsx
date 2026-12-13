@@ -19,6 +19,7 @@ const adminItems = [
   { href: "/admin/newcomers", label: "새신자 관리" },
   { href: "/admin/absence", label: "장기결석자" },
   { href: "/admin/offerings", label: "헌금 정리" },
+  { href: "/admin/pocha", label: "말씀 뽑기" },
   { href: "/admin/dashboard", label: "Admin 현황" },
   { href: "/admin/members/import", label: "성도 CSV 등록" },
   { href: "/admin/users", label: "사용자 관리" },

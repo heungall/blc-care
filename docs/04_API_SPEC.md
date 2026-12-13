@@ -578,3 +578,7 @@ Next.js의 `GAS_PROXY_SECRET`과 Apps Script Script Property의 `API_PROXY_SECRE
 - `createBackup`: 전체 Sheet를 CSV ZIP 또는 XLSX로 생성해 지정된 Drive 폴더에 저장한다.
 - Apps Script Script Property `BACKUP_FOLDER_ID`가 필수다.
 - 백업 파일 설명에는 형식, 생성 시각, 생성 사용자 ID만 저장하며 민감정보를 추가 기록하지 않는다.
+
+## 말씀 뽑기
+
+`POST /api/pocha/draw`는 연도와 이름을 받아 기존 배정 또는 새 배정을 반환한다. 재고가 없으면 409를 반환한다. `GET /api/pocha/admin?year=연도`와 `POST /api/pocha/admin`은 활성 관리자만 이용한다. 등록은 xlsx 첫 시트 A열 장절, B열 본문을 사용하며 기존 말씀을 유지한다.
