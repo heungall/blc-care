@@ -1,15 +1,21 @@
 "use client";
 
-import { useState } from "react";
+import React, { useState } from "react";
 import { Badge, Button, Card } from "@/components/ui";
 import {
   attendanceStatusOptions,
   getAttendanceStatusLabel,
   getAttendanceStatusMarker,
-  getAttendanceStatusShortLabel,
   getAttendanceStatusTone,
 } from "@/lib/attendance";
 import type { AttendanceStatus, Member, WeeklyMemberRecord } from "@/lib/types";
+
+const attendanceColors: Record<AttendanceStatus, string> = {
+  present: "border-emerald-400 bg-emerald-100 text-emerald-950",
+  absent: "border-red-400 bg-red-100 text-red-950",
+  excused: "border-amber-400 bg-amber-100 text-amber-950",
+  unknown: "border-slate-300 bg-slate-100 text-slate-700",
+};
 
 export function AttendanceOverview({
   members,
@@ -78,11 +84,7 @@ export function AttendanceOverview({
                 key={option.value}
                 type="button"
                 aria-pressed={selected}
-                className={`focus-ring min-h-10 whitespace-nowrap rounded-xl border px-1 py-2 text-xs font-semibold sm:px-3 sm:text-sm ${
-                  selected
-                    ? "border-accent bg-accent/10 text-accent"
-                    : "border-divider bg-surface text-muted hover:bg-canvas"
-                }`}
+                className={`focus-ring min-h-10 whitespace-nowrap rounded-xl border px-1 py-2 text-xs font-semibold hover:brightness-95 sm:px-3 sm:text-sm ${attendanceColors[option.value]} ${selected ? "ring-2 ring-current ring-offset-2" : ""}`}
                 onClick={() => setInputMode(option.value)}
               >
                 <span aria-hidden="true">{getAttendanceStatusMarker(option.value)} </span>
@@ -102,14 +104,11 @@ export function AttendanceOverview({
             <button
               key={member.member_id}
               type="button"
-              className="focus-ring flex min-h-10 min-w-0 items-center gap-1.5 rounded-lg border border-divider bg-surface px-2 py-1.5 text-left text-muted hover:border-accent"
+              className={`focus-ring flex min-h-10 min-w-0 items-center gap-1.5 rounded-lg border px-2 py-1.5 text-left hover:brightness-95 ${attendanceColors[status]}`}
               aria-label={`${member.display_name}, 현재 ${statusLabel}, ${inputModeLabel}으로 변경`}
               onClick={() => onChange(member.member_id, inputMode)}
               title={`${member.display_name} · ${statusLabel}`}
             >
-              <span className="shrink-0 text-[10px] font-bold" aria-hidden="true">
-                {getAttendanceStatusShortLabel(status)}
-              </span>
               <span className="min-w-0 truncate text-xs font-semibold sm:text-sm">{member.display_name}</span>
             </button>
           );

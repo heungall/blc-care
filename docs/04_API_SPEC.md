@@ -581,4 +581,4 @@ Next.js의 `GAS_PROXY_SECRET`과 Apps Script Script Property의 `API_PROXY_SECRE
 
 ## 말씀 뽑기
 
-`POST /api/pocha/draw`는 연도와 이름을 받아 기존 배정 또는 새 배정을 반환한다. 재고가 없으면 409를 반환한다. `GET /api/pocha/admin?year=연도`와 `POST /api/pocha/admin`은 활성 관리자만 이용한다. 등록은 xlsx 첫 시트 A열 장절, B열 본문을 사용하며 기존 말씀을 유지한다.
+`POST /api/pocha/draw`는 연도와 이름을 받아 기존 배정 또는 새 배정을 반환한다. 재고가 없으면 409를 반환한다. `GET /api/pocha/admin?year=연도`와 `POST /api/pocha/admin`은 활성 관리자만 이용한다. 등록은 xlsx 첫 시트 A열 인덱스, B열 말씀(장절), C열 말씀 구절(본문)을 사용한다. 인덱스는 저장하지 않으며 기존 말씀을 유지한다.

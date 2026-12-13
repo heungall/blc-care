@@ -1,6 +1,7 @@
 import { getCurrentAppUser } from "@/lib/supabase/auth";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import readExcelFile from "read-excel-file/node";
+import { parsePochaExcelRows } from "@/lib/pocha-excel";
 
 async function authorized() { const user = await getCurrentAppUser(); return !!user?.roles.includes("admin"); }
 function validYear(value: string | null) { const year = Number(value); return Number.isInteger(year) && year >= 2027 && year <= 2099 ? year : null; }
@@ -25,17 +26,8 @@ export async function POST(request: Request) {
     if (!year || !(file instanceof File) || !file.name.toLowerCase().endsWith(".xlsx") || file.size > 2_000_000) return Response.json({ error: "연도와 2MB 이하의 xlsx 파일을 확인해 주세요." }, { status: 400 });
     const workbook = await readExcelFile(Buffer.from(await file.arrayBuffer()), { trim: false });
     const data = workbook[0]?.data;
-    if (!data || data.length > 5001) throw new Error("첫 시트를 확인해 주세요. 최대 5001행까지 가능합니다.");
-    const rows: { year: number; reference: string; verse: string }[] = [];
-    for (let i = 0; i < data.length; i++) {
-      const [reference, verse] = data[i];
-      if (!reference && !verse) continue;
-      if (i === 0 && typeof reference === "string" && typeof verse === "string" && ["말씀", "장절", "성경 장절", "성경구절"].includes(reference.trim()) && ["본문", "실제 말씀 구절", "말씀 구절", "구절", "말씀 본문", "실제 말씀"].includes(verse.trim())) continue;
-      if (typeof reference !== "string" || typeof verse !== "string" || !reference.trim() || !verse.trim() || reference.length > 500 || verse.length > 10000) throw new Error(`${i + 1}행의 A열 장절과 B열 본문을 확인해 주세요.`);
-      rows.push({ year, reference: reference.trim(), verse: verse.trim() });
-    }
-    if (!rows.length) throw new Error("등록할 말씀이 없습니다.");
-    const unique = [...new Map(rows.map(row => [row.verse, row])).values()];
+    if (!data) throw new Error("첫 시트를 확인해 주세요.");
+    const unique = parsePochaExcelRows(data, year);
     const { error } = await createSupabaseAdminClient().from("pocha_verses").upsert(unique, { onConflict: "year,verse", ignoreDuplicates: true });
     if (error) throw new Error("저장하지 못했습니다. 데이터베이스 설정을 확인해 주세요.");
     return Response.json({ count: unique.length });
