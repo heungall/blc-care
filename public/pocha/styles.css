@@ -3,3 +3,6 @@
 /* Crop the supplied composite table around its central illustration, avoiding duplicate curtains. */
 .table-wrap{height:clamp(165px,24vw,265px);overflow:hidden;margin-top:10px;flex-shrink:0}.table-wrap .table-art{width:170%;max-width:none;margin:0 0 0 -35%;clip-path:inset(0 19% 0 19%)}.curtain{min-height:0}button svg{vertical-align:middle;flex-shrink:0}@media(max-width:600px){.curtain{display:none}.table-wrap{height:165px;margin-top:22px}.table-wrap .table-art{width:190%;margin-left:-45%}}
 .name-label{display:block;font-size:15px;font-weight:700;text-align:left;margin:0 auto 8px;max-width:330px}.name-input{display:block;width:100%;max-width:330px;min-height:48px;margin:auto;padding:12px 16px;border:2px solid #e8dfce;border-radius:12px;background:var(--paper);color:var(--navy);font:inherit;font-size:17px}.name-input:focus-visible{outline:3px solid #f9cb76;outline-offset:3px}.name-help{font-size:12px;line-height:1.7;color:#eee5d5;margin:12px 0 20px}.recipient{font-size:16px;line-height:1.6;font-weight:700;margin:0 0 24px;overflow-wrap:anywhere}#error-back{display:block;margin:10px auto}#change-name{margin-left:8px}
+
+/* Use a fixed vector drawing so the loading symbol looks the same on mobile. */
+svg.ticket{display:block;box-sizing:border-box;width:96px;height:96px;padding:0;border:0;background:none}
