@@ -6,3 +6,20 @@
 
 /* Use a fixed vector drawing so the loading symbol looks the same on mobile. */
 svg.ticket{display:block;box-sizing:border-box;width:96px;height:96px;padding:0;border:0;background:none}
+
+/* Keep the opening screen within the available viewport while allowing long results to grow. */
+.booth{min-height:100svh}
+.booth > header{height:clamp(80px,23svh,230px);flex:none;overflow:hidden}
+.header-art{width:100%;height:100%;margin:0;object-fit:contain;object-position:center}
+.stage{flex:1 0 auto;display:flex;align-items:center}
+.content{padding:8px 0}
+#intro h1{margin-bottom:clamp(8px,2svh,20px)}
+#intro .invitation{margin-bottom:clamp(8px,2svh,22px)}
+#intro .name-help{margin:8px 0 clamp(10px,2svh,20px)}
+.table-wrap{height:clamp(65px,17svh,165px);margin-top:0}
+@media(max-width:600px){
+ .booth > header{height:clamp(70px,20svh,160px)}
+ .header-art{width:140%;max-width:none;margin:0 0 0 -20%}
+ .content,.content:has(#result:not([hidden])){padding:8px 0}
+ .table-wrap{height:clamp(55px,15svh,130px);margin-top:0}
+}
