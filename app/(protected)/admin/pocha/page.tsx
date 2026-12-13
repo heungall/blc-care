@@ -43,7 +43,8 @@ export default function PochaAdmin() {
   }, [year]);
   useEffect(() => { const requests = requestId; void load(); return () => { requests.current++; }; }, [load]);
   const drawByVerse = useMemo(() => new Map(draws.map(draw => [draw.verse_id, draw])), [draws]);
-  const visible = verses.filter(verse => filter === "all" || (filter === "assigned") === drawByVerse.has(verse.id));
+  const visible = verses.filter(verse => filter === "all" || (filter === "assigned") === drawByVerse.has(verse.id))
+    .sort((a, b) => Number(drawByVerse.has(b.id)) - Number(drawByVerse.has(a.id)));
   async function linkMember(drawId: string, memberId: string) {
     if (!memberId) return;
     setBusy(true);
@@ -143,7 +144,7 @@ export default function PochaAdmin() {
             <tbody>{visible.map(verse => {
               const draw = drawByVerse.get(verse.id);
               return <tr className={`border-t border-divider ${draw ? "bg-accent/10 text-ink" : "bg-surface text-ink"}`} key={verse.id}>
-                <th scope="row" className="px-4 py-3 font-semibold"><div className="flex flex-wrap items-center gap-2">{verse.reference}<button type="button" disabled={busy} onClick={() => { setEditError(""); setEditing(verse); }} aria-label={`${verse.reference} 수정`} className="focus-ring min-h-11 rounded-lg border border-divider bg-surface px-3 text-xs font-semibold text-muted hover:border-accent hover:text-accent disabled:opacity-50">수정</button></div></th>
+                <th scope="row" className="px-4 py-3 font-semibold"><button type="button" disabled={busy} onClick={() => { setEditError(""); setEditing(verse); }} aria-label={`${verse.reference} 수정`} title="말씀 수정" className="focus-ring inline-flex min-h-11 items-center gap-1 rounded text-left text-ink underline decoration-divider underline-offset-4 hover:text-accent disabled:opacity-50">{verse.reference}<svg aria-hidden="true" className="size-3 shrink-0 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L9 17l-4 1 1-4Z"/></svg></button></th>
                 <td className="px-4 py-3">{draw ? <div className="flex flex-wrap items-center gap-2"><span>{draw.name} 배정</span><button type="button" disabled={busy} onClick={() => void cancelDraw(draw, verse.reference)} aria-label={`${draw.name} ${verse.reference} 배정 취소`} className="focus-ring min-h-11 rounded-lg border border-divider bg-surface px-3 text-xs font-semibold text-muted hover:border-accent hover:text-accent disabled:opacity-50">배정 취소</button></div> : <span className="text-muted">미배정</span>}</td>
                 <td className="px-4 py-3">{!draw ? <span className="text-muted">—</span> : draw.member_id ? "연결됨" : <label className="block"><span className="sr-only">{verse.reference} 성도 선택</span><select className="focus-ring min-h-11 w-full max-w-64 rounded-xl border border-divider bg-surface p-2 text-ink" defaultValue="" disabled={busy} onChange={event => void linkMember(draw.id, event.target.value)}><option value="">{candidates.some(member => member.full_name.trim() === draw.name) ? "성도 선택" : "일치하는 성도 없음"}</option>{candidates.filter(member => member.full_name.trim() === draw.name).map(member => <option key={member.member_id} value={member.member_id}>{member.display_name} · {member.cells?.cell_name ?? "미지정 셀"} · {member.birth_date ?? "생년월일 없음"}</option>)}</select></label>}</td>
               </tr>;
