@@ -81,13 +81,19 @@ export default function PochaAdmin() {
         <div className="flex flex-wrap gap-2" role="group" aria-label="배정 상태 필터">
           {([ ["all", "전체"], ["assigned", "배정됨"], ["available", "미배정"] ] as const).map(([value, label]) => <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)} className={`rounded border px-3 py-2 ${filter === value ? "border-blue-800 bg-blue-800 text-white" : "border-slate-300 bg-white text-slate-900"}`}>{label}</button>)}
         </div>
-        {visible.length === 0 ? <p>{verses.length ? "해당하는 말씀이 없습니다." : "등록된 말씀이 없습니다."}</p> : <div className="space-y-2">{visible.map(verse => {
-          const draw = drawByVerse.get(verse.id);
-          return <article className="rounded border border-slate-200 bg-white px-3 py-2" key={verse.id}>
-            <p className="break-words"><strong>{verse.reference}</strong><span className="text-slate-600"> · {draw ? `${draw.name} 배정` : "미배정"}</span>{draw && !draw.member_id && <span className="ml-2 text-sm text-slate-600">성도 연결 필요</span>}</p>
-            {draw && !draw.member_id && <label className="mt-2 block text-sm">성도 선택 <select className="ml-2 max-w-full rounded border p-2" defaultValue="" disabled={busy} onChange={event => void linkMember(draw.id, event.target.value)}><option value="">{candidates.some(member => member.full_name.trim() === draw.name) ? "선택해 주세요" : "일치하는 성도가 없습니다"}</option>{candidates.filter(member => member.full_name.trim() === draw.name).map(member => <option key={member.member_id} value={member.member_id}>{member.display_name} · {member.cells?.cell_name ?? "미지정 셀"} · {member.birth_date ?? "생년월일 없음"}</option>)}</select></label>}
-          </article>;
-        })}</div>}
+        {visible.length === 0 ? <p>{verses.length ? "해당하는 말씀이 없습니다." : "등록된 말씀이 없습니다."}</p> : <div className="overflow-x-auto" role="region" aria-label="말씀 배정 목록" tabIndex={0}>
+          <table className="w-full min-w-[440px] border-collapse text-left text-sm">
+            <thead><tr className="bg-slate-100"><th scope="col" className="border border-slate-300 px-3 py-2">말씀</th><th scope="col" className="border border-slate-300 px-3 py-2">배정</th><th scope="col" className="border border-slate-300 px-3 py-2">성도 연결</th></tr></thead>
+            <tbody>{visible.map(verse => {
+              const draw = drawByVerse.get(verse.id);
+              return <tr className={draw ? "bg-blue-100 text-blue-950" : "bg-white text-slate-900"} key={verse.id}>
+                <th scope="row" className="border border-slate-300 px-3 py-2 font-semibold">{verse.reference}</th>
+                <td className="border border-slate-300 px-3 py-2">{draw ? `${draw.name} 배정` : "미배정"}</td>
+                <td className="border border-slate-300 px-3 py-2">{!draw ? "—" : draw.member_id ? "연결됨" : <label className="block"><span className="sr-only">{verse.reference} 성도 선택</span><select className="w-full max-w-64 rounded border border-slate-400 bg-white p-2 text-slate-900" defaultValue="" disabled={busy} onChange={event => void linkMember(draw.id, event.target.value)}><option value="">{candidates.some(member => member.full_name.trim() === draw.name) ? "성도 선택" : "일치하는 성도 없음"}</option>{candidates.filter(member => member.full_name.trim() === draw.name).map(member => <option key={member.member_id} value={member.member_id}>{member.display_name} · {member.cells?.cell_name ?? "미지정 셀"} · {member.birth_date ?? "생년월일 없음"}</option>)}</select></label>}</td>
+              </tr>;
+            })}</tbody>
+          </table>
+        </div>}
       </>}
     </section>
   </main>;
