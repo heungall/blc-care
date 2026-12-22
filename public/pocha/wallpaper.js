@@ -67,7 +67,7 @@ export async function generateWallpapers(data){
   if(plan.pages.length>1){ctx.font=`700 16px ${FAMILY}`;ctx.fillText(`${index+1} / ${plan.pages.length}`,512,1174);}
   ctx.textAlign='right';ctx.font=`400 12px ${FAMILY}`;ctx.fillText('엮은이 @moro_zzic',1005,1510);
   const blob=await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('이미지를 만들지 못했어요. 다시 시도해 주세요.')),'image/png'));
-  images.push({blob,filename:`blhong-pocha-${index+1}.png`});
+  images.push({blob,filename:`blhong-pocha-wallpaper-${index+1}.png`});
  }
  return {images,template:plan.template.name};
 }

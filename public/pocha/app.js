@@ -32,11 +32,11 @@ $('copy').addEventListener('click',async()=>{
 });
 async function saveImages(print){
  if(!current||saving)return;
- saving=true;for(const id of ['save','print'])$(id).disabled=true;announce(print?'출력용 이미지를 만들고 있어요.':'저장할 이미지를 만들고 있어요.');
+ saving=true;for(const id of ['save','print'])$(id).disabled=true;announce(print?'출력용 이미지를 만들고 있어요.':'폰 배경화면용 이미지를 만들고 있어요.');
  try{
   const {images,width,height}=await (print?generatePrints(current):generateWallpapers(current));
   for(const url of urls)URL.revokeObjectURL(url);urls=[];$('previews').replaceChildren();
-  $('save-title').textContent=print?'출력용 말씀 PNG':'말씀을 간직하세요';
+  $('save-title').textContent=print?'출력용 이미지':'폰 배경화면용 이미지';
   $('image-note').textContent=print?`${width} × ${height} PNG · 인쇄할 때 원본 비율을 유지해 주세요.`:'1800 × 2700 PNG · 기기에 맞춰 배경화면 위치를 조정하세요.';
   $('save-help').textContent=(images.length>1?`말씀 전문을 빠짐없이 담기 위해 ${images.length}장으로 나눴어요. 각 이미지를 저장해 주세요. `:'')+'PNG를 저장하거나 공유 메뉴를 이용하세요. 저장이 안 되면 이미지를 길게 눌러 저장해 주세요.';
   images.forEach(({blob,filename},index)=>{
@@ -44,17 +44,17 @@ async function saveImages(print){
    const section=document.createElement('section');
    const title=document.createElement('h3');title.textContent=`${index+1} / ${images.length}`;
    const img=document.createElement('img');img.src=url;img.alt=`${print?'출력용 말씀':'말씀 배경화면'} ${index+1} / ${images.length}`;
-   const link=document.createElement('a');link.href=url;link.download=filename;link.textContent='PNG 저장';
+   const link=document.createElement('a');link.href=url;link.download=filename;link.textContent=print?'출력용 저장':'폰 배경화면용 저장';
    const open=document.createElement('a');open.href=url;open.target='_blank';open.rel='noopener';open.textContent='이미지 열기';
    section.append(title,img,link,open);
    const file=new File([blob],filename,{type:'image/png'});
    if(navigator.canShare?.({files:[file]})){
     const share=document.createElement('button');share.textContent='공유 / 사진에 저장';
-    share.addEventListener('click',async()=>{try{await navigator.share({files:[file],title:'블홍포차 말씀'});}catch(error){if(error.name!=='AbortError')$('save-help').textContent='공유를 사용할 수 없어요. PNG 저장 또는 이미지 열기를 이용해 주세요.';}});section.append(share);
+    share.addEventListener('click',async()=>{try{await navigator.share({files:[file],title:'블홍포차 말씀'});}catch(error){if(error.name!=='AbortError')$('save-help').textContent='공유를 사용할 수 없어요. 저장 버튼 또는 이미지 열기를 이용해 주세요.';}});section.append(share);
    }
    $('previews').append(section);
   });
-  $('save-dialog').showModal();announce('저장할 이미지가 준비됐어요.');
+  $('save-dialog').showModal();announce(print?'출력용 이미지가 준비됐어요.':'폰 배경화면용 이미지가 준비됐어요.');
  }catch(error){announce(print?error.message:'이미지를 만들지 못했어요. 다시 시도하거나 말씀 전문을 복사해 주세요.');}
  finally{saving=false;for(const id of ['save','print'])$(id).disabled=false;}
 }
