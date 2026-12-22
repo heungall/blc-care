@@ -39,4 +39,16 @@ describe('print PNG layout', () => {
   expect(rows.filter(row => row.kind === 'reference').map(row => row.text).join('')).toBe(reference);
   expect(plan.pages.every(page => page.reduce((sum, row) => sum + row.height, 0) <= plan.box.height)).toBe(true);
  });
+ it('reduces type size to keep intentional clauses together when they fit', () => {
+  const lines = ['우리는 서로를 격려하며', '함께 기쁘게 걸어가는 예시 문장'];
+  const plan = planPrint(context(), {verse:lines.join('\n'), reference:'출력 확인용 예시'}, width, height);
+  expect(plan.size).toBeLessThan(Math.round(width * .056));
+  expect(plan.pages.flat().filter(row => row.kind === 'body').map(row => row.text)).toEqual(lines);
+ });
+ it('still wraps an oversized intentional line without losing text', () => {
+  const verse = '공간보다 긴 구절을 확인합니다. '.repeat(25) + '\n마지막 구절';
+  const plan = planPrint(context(), {verse, reference:'출력 확인용 예시'}, width, height);
+  expect(plan.pages.flat().filter(row => row.kind === 'body').map(row => row.text).join('')).toBe(verse.replaceAll('\n', ''));
+  expect(plan.pages.every(page => page.reduce((sum, row) => sum + row.height, 0) <= plan.box.height)).toBe(true);
+ });
 });

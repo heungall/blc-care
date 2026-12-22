@@ -33,6 +33,16 @@ export function planPrint(ctx, data, width, height) {
   const reference = wrapText(ctx, data.reference, box.width).map(text => ({text, size:refSize, weight:700, height:refSize * 1.6, kind:'reference'}));
   return [...body, {text:'', size:0, height:size * .8, kind:'gap'}, ...reference];
  }
+ // Prefer the editor's intentional lines before falling back to wrapping.
+ if (data.verse.includes('\n')) {
+  const lines = data.verse.split('\n');
+  for (let size = maxSize; size >= minSize; size--) {
+   ctx.font = `600 ${size}px ${FONT}`;
+   if (lines.some(line => ctx.measureText(line).width > box.width)) continue;
+   const rows = layout(size);
+   if (totalHeight(rows) <= box.height) return {box, pages:[rows], size};
+  }
+ }
  for (let size = maxSize; size >= minSize; size--) {
   const rows = layout(size);
   if (totalHeight(rows) <= box.height) return {box, pages:[rows], size};

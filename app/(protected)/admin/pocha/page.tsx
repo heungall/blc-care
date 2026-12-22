@@ -1,5 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { PochaVerseBodyEditor } from "@/components/pocha-verse-body-editor";
+import { PochaVersePreview } from "@/components/pocha-verse-preview";
 
 type Verse = { id: string; reference: string; verse: string };
 type Draw = { id: string; verse_id: string; name: string; created_at: string; member_id: string | null };
@@ -123,16 +125,21 @@ export default function PochaAdmin() {
 
     <section aria-labelledby="verse-list-title" className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-2">
-        <div><h2 id="verse-list-title" className="text-xl font-bold text-ink">등록된 말씀</h2><p className="mt-1 text-sm text-muted">파란 줄은 배정이 완료된 말씀이에요.</p></div>
+        <div><h2 id="verse-list-title" className="text-xl font-bold text-ink">등록된 말씀</h2><p className="mt-1 text-sm text-muted">장절을 누르면 수정하면서 카드를 미리 볼 수 있어요. 파란 줄은 배정된 말씀이에요.</p></div>
         {!loading && <p className="text-sm font-medium text-muted">등록 {verses.length} · 배정 {draws.length} · 미배정 {verses.length - draws.length}</p>}
       </div>
       {editing && <form onSubmit={saveVerse} className="space-y-4 rounded-2xl border border-divider bg-surface p-4 sm:p-5" aria-label="말씀 수정">
         <h3 className="font-semibold text-ink">말씀 수정</h3>
         <p className="text-sm text-muted">수정해도 배정과 성도 연결은 유지됩니다.</p>
-        <label className="block space-y-2 text-sm font-semibold text-ink"><span>말씀 장절</span><input ref={editInput} required maxLength={500} value={editing.reference} onChange={e => setEditing({ ...editing, reference: e.target.value })} className="focus-ring min-h-11 w-full rounded-xl border border-divider bg-surface px-3" /></label>
-        <label className="block space-y-2 text-sm font-semibold text-ink"><span>말씀 본문</span><textarea required maxLength={10000} rows={5} value={editing.verse} onChange={e => setEditing({ ...editing, verse: e.target.value })} className="focus-ring w-full rounded-xl border border-divider bg-surface p-3" /></label>
-        {editError && <p role="alert" className="text-sm text-ink">{editError}</p>}
-        <div className="flex gap-2"><button disabled={busy} className="focus-ring min-h-11 rounded-xl bg-accent px-4 text-sm font-semibold text-surface disabled:opacity-50">저장</button><button type="button" disabled={busy} onClick={() => setEditing(null)} className="focus-ring min-h-11 rounded-xl border border-divider px-4 text-sm text-ink disabled:opacity-50">취소</button></div>
+        <div className="grid items-start gap-5 md:grid-cols-2">
+          <div className="min-w-0 space-y-4">
+            <label className="block space-y-2 text-sm font-semibold text-ink"><span>말씀 장절</span><input ref={editInput} required maxLength={500} value={editing.reference} onChange={e => setEditing({ ...editing, reference: e.target.value })} className="focus-ring min-h-11 w-full rounded-xl border border-divider bg-surface px-3" /></label>
+            <PochaVerseBodyEditor key={editing.id} value={editing.verse} disabled={busy} onChange={verse => setEditing({ ...editing, verse })} />
+            {editError && <p role="alert" className="text-sm text-ink">{editError}</p>}
+            <div className="flex gap-2"><button disabled={busy} className="focus-ring min-h-11 rounded-xl bg-accent px-4 text-sm font-semibold text-surface disabled:opacity-50">저장</button><button type="button" disabled={busy} onClick={() => setEditing(null)} className="focus-ring min-h-11 rounded-xl border border-divider px-4 text-sm text-ink disabled:opacity-50">취소</button></div>
+          </div>
+          <PochaVersePreview key={`${year}-${editing.id}`} year={year} verse={editing.verse} reference={editing.reference} />
+        </div>
       </form>}
       {loading ? <p className="py-6 text-sm text-muted">목록을 불러오는 중입니다.</p> : <>
         <div className="flex flex-wrap gap-2" role="group" aria-label="배정 상태 필터">
