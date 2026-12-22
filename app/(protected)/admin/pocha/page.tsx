@@ -84,6 +84,21 @@ export default function PochaAdmin() {
     } catch { setEditError("말씀을 수정하지 못했습니다."); }
     finally { setBusy(false); }
   }
+  async function deleteVerse() {
+    if (!editing || drawByVerse.has(editing.id)) return;
+    if (!window.confirm(`${year}년 ${editing.reference} 말씀을 삭제할까요? 삭제한 말씀은 복구할 수 없습니다.`)) return;
+    setBusy(true);
+    setEditError("");
+    try {
+      const response = await fetch("/api/pocha/admin", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ verseId: editing.id, year }) });
+      const data = await response.json();
+      if (!response.ok) { setEditError(data.error); return; }
+      setEditing(null);
+      setMessage("말씀을 삭제했습니다.");
+      await load();
+    } catch { setEditError("말씀을 삭제하지 못했습니다."); }
+    finally { setBusy(false); }
+  }
   async function upload(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
@@ -136,7 +151,7 @@ export default function PochaAdmin() {
             <label className="block space-y-2 text-sm font-semibold text-ink"><span>말씀 장절</span><input ref={editInput} required maxLength={500} value={editing.reference} onChange={e => setEditing({ ...editing, reference: e.target.value })} className="focus-ring min-h-11 w-full rounded-xl border border-divider bg-surface px-3" /></label>
             <PochaVerseBodyEditor key={editing.id} value={editing.verse} disabled={busy} onChange={verse => setEditing({ ...editing, verse })} />
             {editError && <p role="alert" className="text-sm text-ink">{editError}</p>}
-            <div className="flex gap-2"><button disabled={busy} className="focus-ring min-h-11 rounded-xl bg-accent px-4 text-sm font-semibold text-surface disabled:opacity-50">저장</button><button type="button" disabled={busy} onClick={() => setEditing(null)} className="focus-ring min-h-11 rounded-xl border border-divider px-4 text-sm text-ink disabled:opacity-50">취소</button></div>
+            <div className="flex flex-wrap gap-2"><button disabled={busy} className="focus-ring min-h-11 rounded-xl bg-accent px-4 text-sm font-semibold text-surface disabled:opacity-50">저장</button><button type="button" disabled={busy} onClick={() => setEditing(null)} className="focus-ring min-h-11 rounded-xl border border-divider px-4 text-sm text-ink disabled:opacity-50">취소</button>{!drawByVerse.has(editing.id) && <button type="button" disabled={busy} onClick={() => void deleteVerse()} className="focus-ring min-h-11 rounded-xl px-3 text-sm font-semibold text-muted underline underline-offset-4 hover:text-ink disabled:opacity-50">말씀 삭제</button>}</div>{drawByVerse.has(editing.id) && <p className="text-sm text-muted">삭제하려면 먼저 배정을 취소해 주세요.</p>}
           </div>
           <PochaVersePreview key={`${year}-${editing.id}`} year={year} verse={editing.verse} reference={editing.reference} />
         </div>
@@ -151,7 +166,7 @@ export default function PochaAdmin() {
             <tbody>{visible.map(verse => {
               const draw = drawByVerse.get(verse.id);
               return <tr className={`border-t border-divider ${draw ? "bg-accent/10 text-ink" : "bg-surface text-ink"}`} key={verse.id}>
-                <th scope="row" className="px-4 py-3 font-semibold"><button type="button" disabled={busy} onClick={() => { setEditError(""); setEditing(verse); }} aria-label={`${verse.reference} 수정`} title="말씀 수정" className="focus-ring inline-flex min-h-11 items-center gap-1 rounded text-left text-ink underline decoration-divider underline-offset-4 hover:text-accent disabled:opacity-50">{verse.reference}<svg aria-hidden="true" className="size-3 shrink-0 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L9 17l-4 1 1-4Z"/></svg></button></th>
+                <th scope="row" className="px-4 py-3 font-semibold"><button type="button" disabled={busy} onClick={() => { setEditError(""); setEditing(verse); }} aria-label={`${verse.reference} 수정`} title="말씀 수정" className="focus-ring inline-flex min-h-11 items-center gap-1 rounded text-left text-ink underline decoration-divider underline-offset-4 hover:text-accent disabled:opacity-50">{verse.reference}<svg aria-hidden="true" className="size-3 shrink-0 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L9 17l-4 1 1-4Z"/></svg></button>{/[\r\n]/u.test(verse.verse) && <span className="ml-1 inline-block whitespace-nowrap rounded bg-warm px-1.5 py-0.5 text-xs font-normal text-muted" aria-label="본문에 지정한 줄바꿈 있음">줄바꿈</span>}</th>
                 <td className="px-4 py-3">{draw ? <div className="flex flex-wrap items-center gap-2"><span>{draw.name} 배정</span><button type="button" disabled={busy} onClick={() => void cancelDraw(draw, verse.reference)} aria-label={`${draw.name} ${verse.reference} 배정 취소`} className="focus-ring min-h-11 rounded-lg border border-divider bg-surface px-3 text-xs font-semibold text-muted hover:border-accent hover:text-accent disabled:opacity-50">배정 취소</button></div> : <span className="text-muted">미배정</span>}</td>
                 <td className="px-4 py-3">{!draw ? <span className="text-muted">—</span> : draw.member_id ? "연결됨" : <label className="block"><span className="sr-only">{verse.reference} 성도 선택</span><select className="focus-ring min-h-11 w-full max-w-64 rounded-xl border border-divider bg-surface p-2 text-ink" defaultValue="" disabled={busy} onChange={event => void linkMember(draw.id, event.target.value)}><option value="">{candidates.some(member => member.full_name.trim() === draw.name) ? "성도 선택" : "일치하는 성도 없음"}</option>{candidates.filter(member => member.full_name.trim() === draw.name).map(member => <option key={member.member_id} value={member.member_id}>{member.display_name} · {member.cells?.cell_name ?? "미지정 셀"} · {member.birth_date ?? "생년월일 없음"}</option>)}</select></label>}</td>
               </tr>;

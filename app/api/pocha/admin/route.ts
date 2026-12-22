@@ -74,14 +74,23 @@ export async function PATCH(request: Request) {
 export async function DELETE(request: Request) {
   if (!await authorized()) return Response.json({ error: "관리자 권한이 필요합니다." }, { status: 403 });
   try {
-    const { drawId, year } = await request.json();
-    const validId = typeof drawId === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(drawId);
-    if (!validId || !Number.isInteger(year) || year < 2027 || year > 2099) return Response.json({ error: "배정 정보를 확인해 주세요." }, { status: 400 });
+    const { drawId, verseId, year } = await request.json();
+    const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (!Number.isInteger(year) || year < 2027 || year > 2099 || (drawId !== undefined && verseId !== undefined)) return Response.json({ error: "삭제 정보를 확인해 주세요." }, { status: 400 });
+    if (verseId !== undefined) {
+      if (typeof verseId !== "string" || !uuid.test(verseId)) return Response.json({ error: "말씀 정보를 확인해 주세요." }, { status: 400 });
+      const { data, error } = await createSupabaseAdminClient().from("pocha_verses").delete().eq("year", year).eq("id", verseId).select("id").maybeSingle();
+      if (error?.code === "23503") return Response.json({ error: "이미 배정된 말씀입니다. 배정을 취소한 후 삭제해 주세요." }, { status: 409 });
+      if (error) return Response.json({ error: "말씀을 삭제하지 못했습니다." }, { status: 500 });
+      if (!data) return Response.json({ error: "말씀을 찾을 수 없습니다. 목록을 새로고침해 주세요." }, { status: 404 });
+      return Response.json({ ok: true });
+    }
+    if (typeof drawId !== "string" || !uuid.test(drawId)) return Response.json({ error: "배정 정보를 확인해 주세요." }, { status: 400 });
     const { data, error } = await createSupabaseAdminClient().rpc("pocha_cancel_draw", { p_year: year, p_draw_id: drawId });
     if (error) return Response.json({ error: "배정을 취소하지 못했습니다." }, { status: 500 });
     if (!data) return Response.json({ error: "이미 취소되었거나 배정을 찾을 수 없습니다. 목록을 새로고침해 주세요." }, { status: 409 });
     return Response.json({ ok: true });
-  } catch { return Response.json({ error: "배정을 취소하지 못했습니다." }, { status: 500 }); }
+  } catch { return Response.json({ error: "요청을 처리하지 못했습니다." }, { status: 500 }); }
 }
 
 export async function PUT(request: Request) {

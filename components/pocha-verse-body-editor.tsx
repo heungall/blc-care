@@ -30,7 +30,7 @@ export function PochaVerseBodyEditor({ value, onChange, disabled }: Props) {
       </div>
     </div>
     <textarea id={id} required maxLength={10000} rows={8} disabled={disabled} value={value} aria-describedby={`${id}-help ${id}-status`} onChange={event => { onChange(event.target.value); setUndo(null); setNotice(""); }} className="focus-ring w-full rounded-xl border border-divider bg-surface p-3 text-base leading-relaxed text-ink disabled:opacity-50" />
-    <p id={`${id}-help`} className="text-sm leading-relaxed text-muted">자동으로 나눈 줄은 직접 조정할 수 있어요. 저장하면 말씀 화면과 이미지에 반영됩니다. 출력 공간보다 긴 줄은 더 나뉠 수 있어요.</p>
+    <p id={`${id}-help`} className="text-sm leading-relaxed text-muted">Enter로 넣은 줄바꿈은 목록에 표시돼요. 자동으로 나눈 줄도 직접 조정할 수 있어요. 저장하면 말씀 화면과 이미지에 반영되며, 출력 공간보다 긴 줄은 더 나뉠 수 있어요.</p>
     <p id={`${id}-status`} role="status" className="text-sm text-ink empty:hidden">{notice}</p>
   </div>;
 }

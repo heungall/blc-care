@@ -96,3 +96,50 @@ describe("말씀 수정", () => {
     expect((await PUT(request(valid))).status).toBe(409);
   });
 });
+
+describe("등록 말씀 삭제", () => {
+  const verseId = "5a89bbd2-b400-49ff-af65-630de84076bc";
+  const request = (body: object) => new Request("http://localhost/api/pocha/admin", { method: "DELETE", body: JSON.stringify(body) });
+  beforeEach(() => { mocks.user.mockReset(); mocks.from.mockReset(); mocks.rpc.mockReset(); });
+  function mockDelete(result: object) {
+    const maybeSingle = vi.fn().mockResolvedValue(result);
+    const select = vi.fn().mockReturnValue({ maybeSingle });
+    const eqId = vi.fn().mockReturnValue({ select });
+    const eqYear = vi.fn().mockReturnValue({ eq: eqId });
+    mocks.from.mockReturnValue({ delete: () => ({ eq: eqYear }) });
+    return { eqYear, eqId };
+  }
+  it("관리자가 아니면 삭제할 수 없다", async () => {
+    mocks.user.mockResolvedValue({ roles: ["cell_leader"] });
+    expect((await DELETE(request({ year: 2027, verseId }))).status).toBe(403);
+    expect(mocks.from).not.toHaveBeenCalled();
+  });
+  it("선택한 연도의 미배정 말씀을 삭제한다", async () => {
+    mocks.user.mockResolvedValue({ roles: ["admin"] });
+    const { eqYear, eqId } = mockDelete({ data: { id: verseId }, error: null });
+    expect((await DELETE(request({ year: 2027, verseId }))).status).toBe(200);
+    expect(mocks.from).toHaveBeenCalledWith("pocha_verses");
+    expect(eqYear).toHaveBeenCalledWith("year", 2027);
+    expect(eqId).toHaveBeenCalledWith("id", verseId);
+  });
+  it("배정된 말씀은 외래 키 충돌로 삭제를 거부한다", async () => {
+    mocks.user.mockResolvedValue({ roles: ["admin"] });
+    mockDelete({ data: null, error: { code: "23503" } });
+    const response = await DELETE(request({ year: 2027, verseId }));
+    expect(response.status).toBe(409);
+    expect((await response.json()).error).toContain("배정을 취소");
+  });
+  it("없는 말씀은 404를 반환한다", async () => {
+    mocks.user.mockResolvedValue({ roles: ["admin"] });
+    mockDelete({ data: null, error: null });
+    expect((await DELETE(request({ year: 2027, verseId }))).status).toBe(404);
+  });
+  it("잘못된 정보와 모호한 요청은 거부한다", async () => {
+    mocks.user.mockResolvedValue({ roles: ["admin"] });
+    expect((await DELETE(request({ year: 2026, verseId }))).status).toBe(400);
+    expect((await DELETE(request({ year: 2027, verseId: "bad" }))).status).toBe(400);
+    expect((await DELETE(request({ year: 2027, verseId, drawId: verseId }))).status).toBe(400);
+    expect(mocks.from).not.toHaveBeenCalled();
+    expect(mocks.rpc).not.toHaveBeenCalled();
+  });
+});
